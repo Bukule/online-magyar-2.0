@@ -1,0 +1,15 @@
+# Titkok és helyi konfiguráció – SOHA nem kerülhet a repóba.
+# A .env tartalmazza a NetMozi fiókot (NETMOZI_USER / NETMOZI_PASS).
+.env
+.env.*
+!.env.example
+config/
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Futtatás közben keletkező fájlok
+*.log
+tmp/
+.cache/

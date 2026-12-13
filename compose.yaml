@@ -1,0 +1,23 @@
+services:
+  online-magyar-vod:
+    build: .
+    image: online-magyar-2.0:1.3.42
+    container_name: online-magyar-vod
+    ports:
+      - "17021:7000"
+    environment:
+      TZ: Europe/Budapest
+      PORT: "7000"
+      NODE_OPTIONS: "--max-old-space-size=256 --max-semi-space-size=8"
+      NETMOZI_USER: "${NETMOZI_USER:-}"
+      NETMOZI_PASS: "${NETMOZI_PASS:-}"
+      NETMOZI_BASE: "${NETMOZI_BASE:-}"
+      MINDJART_BASE: "${MINDJART_BASE:-}"
+      NARUTO_KUN_USER: "${NARUTO_KUN_USER:-}"
+      NARUTO_KUN_PASS: "${NARUTO_KUN_PASS:-}"
+    volumes:
+      - config:/app/config
+    restart: unless-stopped
+
+volumes:
+  config:

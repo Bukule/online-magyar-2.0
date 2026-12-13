@@ -1,0 +1,3764 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#050505" />
+  <title>Online Magyar — Nuvio &amp; Stremio HTTP Addon (Filmek és sorozatok)</title>
+  <meta name="description" content="Magyar filmek, sorozatok és feliratok Nuvióhoz és Stremióhoz." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Online Magyar — Self-Host Nuvio &amp; Stremio HTTP Addon" />
+  <meta property="og:description" content="Magyar filmek, sorozatok és feliratok Nuvióhoz és Stremióhoz." />
+  <link rel="icon" type="image/svg+xml" href="/logo.svg?v=3" />
+  <link rel="alternate icon" type="image/png" href="/logo.png?v=3" />
+  <link rel="shortcut icon" href="/favicon.ico?v=2.7.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=VT323&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050505;
+      --band: #0c0c0c;
+      --band-2: #0e0e0e;
+      --panel: #141414;
+      --panel-hover: #1a1a1a;
+      --ink: #ececec;
+      --dim: #c4c4c4;
+      --dim-2: #a5a5a5;
+      --mute: #787878;
+      --line: #202020;
+      --line-2: #2a2a2a;
+      --line-3: #383838;
+      --mint: #34d399;
+      --white: #e9e9e9;
+      --amber: #ffdc96;
+      --gold: #ffcc4d;
+      --cyan: #7fe3e0;
+      --green: #10b981;
+      --violet: #d58be6;
+      --purple-btn: #7c5cdb;
+      --purple-hover: #906fe6;
+      --cyan-btn: #0284c7;
+      --cyan-hover: #0369a1;
+      --rose: #ff5277;
+      --red: #ff6b6b;
+      --pink: #ff8a8a;
+      --blue: #6fa8ff;
+      --on-green: #032016;
+      --on-amber: #2b1e00;
+      --on-blue: #04152e;
+      --on-red: #2e0505;
+      --f-head: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      --f-body: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+      --f-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Code', monospace;
+      --f-ch: 'VT323', ui-monospace, monospace;
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--f-body);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      width: 100%;
+    }
+
+    a { color: var(--mint); text-underline-offset: 3px; }
+    a:hover { color: #ffffff; }
+
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 2px;
+    }
+
+    .wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Site Header (cleanyour.tv style) */
+    .site-head {
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(8px);
+    }
+    /* Animations & Keyframes */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    @keyframes livePulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(255, 123, 28, 0.75), 0 0 8px var(--green);
+      }
+      70% {
+        box-shadow: 0 0 0 9px rgba(255, 123, 28, 0), 0 0 12px var(--green);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(255, 123, 28, 0), 0 0 8px var(--green);
+      }
+    }
+    @keyframes cbPop {
+      0% { transform: scale(0.85); }
+      55% { transform: scale(1.22); }
+      100% { transform: scale(1); }
+    }
+    @keyframes urlFlash {
+      0% {
+        background-color: rgba(52, 211, 153, 0.16);
+        color: #ffffff;
+      }
+      100% {
+        background-color: transparent;
+        color: var(--mint);
+      }
+    }
+
+    .head-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      min-height: 58px;
+      flex-wrap: wrap;
+      padding: 8px 0;
+    }
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: var(--ink);
+      font-family: var(--f-head);
+      font-weight: 700;
+      font-size: 17.5px;
+      letter-spacing: -0.02em;
+      min-width: 0;
+    }
+    .logo:hover { color: #ffffff; }
+    .logo-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      display: block;
+      flex-shrink: 0;
+      transition: box-shadow 0.2s ease;
+    }
+    .logo:hover .logo-mark {
+      box-shadow: 0 0 12px rgba(220, 38, 38, 0.45);
+    }
+    .logo-word span {
+      color: var(--mint);
+    }
+    .logo-ver {
+      font-family: var(--f-ch);
+      font-size: 16px;
+      color: var(--amber);
+      background: #231a05;
+      border: 1px solid #59410d;
+      padding: 0 5px;
+      border-radius: 4px;
+      font-weight: 400;
+    }
+
+    .navlinks {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .navlinks a {
+      color: var(--dim);
+      text-decoration: none;
+      padding: 5px 7px;
+      border-radius: 4px;
+      transition: background-color 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+    .navlinks a:hover {
+      color: var(--ink);
+      background: var(--panel);
+    }
+    .navlinks a .ch-tag {
+      font-family: var(--f-ch);
+      color: var(--mint);
+      font-size: 15px;
+      margin-right: 3px;
+    }
+
+    .head-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+    }
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 34px;
+      padding: 0 10px;
+      border-radius: 5px;
+      font-family: var(--f-head);
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 0.15s, color 0.15s, filter 0.15s, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease;
+    }
+    .pill-gh {
+      background: var(--ink);
+      color: var(--bg);
+    }
+    .pill-gh:hover {
+      background: #ffffff;
+      color: var(--bg);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(255, 255, 255, 0.2);
+    }
+    .pill-amber {
+      border: 1.5px solid var(--amber);
+      color: var(--amber);
+      background: transparent;
+    }
+    .pill-amber:hover {
+      background: var(--amber);
+      color: var(--on-amber);
+    }
+    .pill-kofi {
+      background: #13c3ff;
+      color: #031926;
+      border: 1px solid #38bdf8;
+    }
+    .pill-kofi:hover {
+      background: #5bd6ff;
+      color: #031926;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(19, 195, 255, 0.35);
+    }
+
+    /* Compact Ko-fi Server Support Card (below Hero so install comes first) */
+    .support-banner {
+      margin-top: 18px;
+      background: linear-gradient(135deg, rgba(19, 195, 255, 0.08) 0%, rgba(16, 185, 129, 0.04) 60%, rgba(14, 14, 14, 0.96) 100%);
+      border: 1px solid rgba(19, 195, 255, 0.36);
+      border-radius: 10px;
+      padding: 15px 18px;
+      animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .support-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(19, 195, 255, 0.14);
+      border: 1px solid rgba(19, 195, 255, 0.4);
+      color: #7dd3fc;
+      font-family: var(--f-head);
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
+    .support-banner h2 {
+      font-family: var(--f-head);
+      font-size: 17px;
+      line-height: 1.25;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+    .support-banner h2 span {
+      color: #38bdf8;
+    }
+    .support-banner p {
+      font-size: 13px;
+      line-height: 1.48;
+      color: var(--dim);
+      margin-bottom: 10px;
+    }
+    .support-banner p strong {
+      color: var(--ink);
+    }
+    .btn-kofi-banner {
+      background: linear-gradient(135deg, #13c3ff, #0ea5e9);
+      color: #031926;
+      border: 1px solid #38bdf8;
+      box-shadow: 0 4px 14px rgba(19, 195, 255, 0.28);
+    }
+    .btn-kofi-banner:hover {
+      filter: brightness(1.08);
+      color: #031926;
+    }
+    /* Vercel-only Yellow Migration Card (dedicated /uj-link.html has the TV QR code) */
+    .migration-banner {
+      margin-top: 22px;
+      background: linear-gradient(180deg, rgba(255, 204, 77, 0.11) 0%, rgba(18, 18, 18, 0.98) 100%);
+      border: 1.5px solid rgba(255, 204, 77, 0.58);
+      border-radius: 10px;
+      padding: 18px 20px;
+      animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .migration-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--gold);
+      color: #241900;
+      font-family: var(--f-head);
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.03em;
+      padding: 3px 9px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+    .migration-banner h2 {
+      font-family: var(--f-head);
+      font-size: 20px;
+      line-height: 1.2;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .migration-banner h2 span {
+      color: var(--gold);
+    }
+    .migration-banner p {
+      font-size: 13.5px;
+      color: var(--dim);
+      margin-bottom: 10px;
+    }
+    .migration-target-url {
+      font-family: var(--f-mono);
+      font-size: 12px;
+      color: var(--gold);
+      background: #080808;
+      border: 1px solid var(--line-2);
+      border-radius: 6px;
+      padding: 8px 10px;
+      word-break: break-all;
+      margin-bottom: 12px;
+    }
+    .migration-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .migration-actions .btn-action {
+      min-height: 36px;
+      padding: 0 12px;
+      font-size: 12.5px;
+    }
+    .btn-gold {
+      background: var(--gold);
+      color: #241900;
+      border: 1px solid var(--gold);
+    }
+    .btn-gold:hover {
+      background: #ffd975;
+      color: #1c1300;
+    }
+    .stream-row.is-notice {
+      border-color: rgba(255, 204, 77, 0.65);
+      background: linear-gradient(90deg, rgba(255, 204, 77, 0.12), rgba(20, 20, 20, 0.96));
+    }
+    .q-tag.qinfo {
+      background: var(--gold);
+      color: #241900;
+      border-color: var(--gold);
+    }
+    @media (max-width: 720px) {
+      .migration-banner,
+      .support-banner {
+        padding: 15px;
+      }
+      .support-banner h2 {
+        font-size: 17px;
+      }
+    }
+
+    /* Hero & Manifest Box */
+    .hero {
+      padding: 24px 0 8px;
+      animation: fadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .compat-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--dim-2);
+    }
+    .compat-note strong {
+      color: var(--mint);
+      font-weight: 600;
+    }
+    .hero-title-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 10px;
+    }
+    .hero-rule {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--line-2);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .hero-rule .hero-title-row {
+      margin-bottom: 0;
+    }
+    .hero-logo {
+      width: 60px;
+      height: 60px;
+      border-radius: 14px;
+      flex-shrink: 0;
+      display: block;
+      transition: box-shadow 0.2s ease;
+    }
+    .hero-logo:hover {
+      box-shadow: 0 0 16px rgba(220, 38, 38, 0.45);
+    }
+    h1 {
+      font-family: var(--f-head);
+      font-size: clamp(26px, 4vw, 38px);
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.05;
+      color: var(--ink);
+      margin-bottom: 0;
+    }
+    h1 span {
+      color: var(--mint);
+    }
+    .lede {
+      color: var(--dim);
+      font-size: 15px;
+      max-width: 68ch;
+      margin-bottom: 18px;
+    }
+    .lede strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* Clean Manifest Bar */
+    .manifest-box {
+      border: 1.5px solid var(--line-3);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--band);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .manifest-head {
+      background: var(--panel);
+      color: var(--dim);
+      border-bottom: 1px solid var(--line-2);
+      padding: 7px 14px;
+      font-family: var(--f-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .manifest-head span:last-child {
+      color: var(--mint);
+    }
+    .manifest-row {
+      display: flex;
+      align-items: stretch;
+      flex-wrap: wrap;
+      background: var(--bg);
+    }
+    .manifest-url {
+      flex: 1;
+      min-width: 240px;
+      padding: 12px 14px;
+      font-family: var(--f-mono);
+      font-size: 13px;
+      color: var(--mint);
+      word-break: break-all;
+      display: flex;
+      align-items: center;
+      user-select: all;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .manifest-url.url-flash {
+      animation: urlFlash 0.55s ease-out;
+    }
+    .manifest-actions {
+      display: flex;
+      align-items: stretch;
+      border-left: 1px solid var(--line-3);
+    }
+    .btn-action {
+      border: 0;
+      padding: 0 18px;
+      min-height: 46px;
+      font-family: var(--f-head);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-decoration: none;
+      transition: background-color 0.15s, color 0.15s, filter 0.15s, transform 0.12s, box-shadow 0.15s;
+      white-space: nowrap;
+      position: relative;
+    }
+    .btn-action:hover {
+      transform: translateY(-1px);
+    }
+    .btn-action:active {
+      transform: scale(0.97);
+    }
+    .btn-action .btn-ico {
+      font-size: 15px;
+      line-height: 1;
+    }
+    .btn-stremio {
+      background: var(--purple-btn);
+      color: #ffffff;
+      border-right: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .btn-stremio:hover {
+      background: var(--purple-hover);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.35);
+    }
+    .btn-nuvio {
+      background: var(--cyan-btn);
+      color: #ffffff;
+      border-right: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .btn-nuvio:hover {
+      background: var(--cyan-hover);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(6, 182, 212, 0.35);
+    }
+    .btn-copy {
+      background: var(--mint);
+      color: #050505;
+    }
+    .btn-copy:hover {
+      background: #ffffff;
+      color: #050505;
+      box-shadow: 0 4px 14px rgba(52, 211, 153, 0.25);
+    }
+
+    /* SMPTE TV test bar divider */
+    .stripe-thin {
+      background: linear-gradient(
+        90deg,
+        var(--white) 0%,
+        var(--amber) 14%,
+        var(--cyan) 28%,
+        var(--green) 42%,
+        var(--violet) 57%,
+        var(--red) 71%,
+        var(--blue) 85%,
+        var(--white) 100%
+      );
+      height: 3px;
+      border-radius: 2px;
+      opacity: 0.85;
+    }
+
+    /* Sections */
+    .sec {
+      padding: 24px 0 6px;
+      animation: fadeSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    #ch01 { animation-delay: 0.06s; }
+    #ch02 { animation-delay: 0.12s; }
+    #ch03 { animation-delay: 0.18s; }
+    #ch04 { animation-delay: 0.24s; }
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .sec-title {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .ch-badge {
+      font-family: var(--f-mono);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+      padding: 4px 7px;
+      border-radius: 5px;
+      background: var(--panel);
+      border: 1px solid var(--line-3);
+      color: var(--dim);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .ch-badge.c-green { color: var(--mint); border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.09); }
+    .ch-badge.c-cyan { color: var(--cyan); border-color: rgba(127, 227, 224, 0.35); background: rgba(127, 227, 224, 0.08); }
+    .ch-badge.c-violet { color: var(--violet); border-color: rgba(213, 139, 230, 0.35); background: rgba(213, 139, 230, 0.08); }
+    .ch-badge.c-amber { color: var(--gold); border-color: rgba(255, 204, 77, 0.35); background: rgba(255, 204, 77, 0.08); }
+    .ch-badge.c-rose { color: var(--rose); border-color: rgba(255, 82, 119, 0.35); background: rgba(255, 82, 119, 0.08); }
+
+    .sec-head h2 {
+      font-family: var(--f-head);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+    .sec-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .btn-chip {
+      font-family: var(--f-head);
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--band-2);
+      color: var(--dim);
+      border: 1px solid var(--line-3);
+      border-radius: 5px;
+      padding: 5px 11px;
+      cursor: pointer;
+      transition: background-color 0.15s, color 0.15s, border-color 0.15s, transform 0.12s;
+    }
+    .btn-chip:hover {
+      background: var(--panel);
+      color: #ffffff;
+      border-color: var(--ink);
+      transform: translateY(-1px);
+    }
+    .btn-chip:active {
+      transform: scale(0.96);
+    }
+    .btn-chip.active {
+      background: var(--mint);
+      color: var(--bg);
+      border-color: var(--mint);
+      font-weight: 700;
+    }
+
+    /* Modern Custom Checkbox */
+    input.clean-cb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      flex: 0 0 18px;
+      border: 2px solid var(--line-3);
+      border-radius: 4px;
+      background: var(--bg);
+      cursor: pointer;
+      display: inline-grid;
+      place-content: center;
+      transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.1s ease;
+    }
+    input.clean-cb:hover {
+      border-color: var(--mint);
+    }
+    input.clean-cb::before {
+      content: "";
+      width: 10px;
+      height: 6px;
+      border-left: 2.2px solid var(--on-green);
+      border-bottom: 2.2px solid var(--on-green);
+      transform: rotate(-45deg) translate(1px, -1px) scale(0);
+      transition: transform 0.12s ease-in-out;
+    }
+    input.clean-cb:checked {
+      background: var(--green);
+      border-color: var(--green);
+      animation: cbPop 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    input.clean-cb:checked::before {
+      transform: rotate(-45deg) translate(1px, -1px) scale(1);
+    }
+
+    /* CH 01: Resolution Bar with color accents */
+    .res-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      background: var(--line-2);
+      border: 1.5px solid var(--line-3);
+      border-radius: 6px;
+      gap: 1px;
+      overflow: hidden;
+    }
+    .res-item {
+      background: var(--band);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      cursor: pointer;
+      user-select: none;
+      border-left: 3px solid transparent;
+      transition: background-color 0.18s, opacity 0.18s, border-color 0.18s, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s;
+    }
+    .res-item:hover {
+      background: var(--panel);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+    .res-item:active {
+      transform: scale(0.98);
+    }
+    .res-item:not(:has(input:checked)) {
+      opacity: 0.45;
+    }
+    .res-item[data-res="1080p"]:has(input:checked) {
+      border-left-color: var(--green);
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.09) 0%, var(--band) 80%);
+    }
+    .res-item[data-res="720p"]:has(input:checked) {
+      border-left-color: var(--cyan);
+      background: linear-gradient(90deg, rgba(127, 227, 224, 0.08) 0%, var(--band) 80%);
+    }
+    .res-item[data-res="480p"]:has(input:checked) {
+      border-left-color: var(--gold);
+      background: linear-gradient(90deg, rgba(255, 204, 77, 0.08) 0%, var(--band) 80%);
+    }
+    .res-item[data-res="360p"]:has(input:checked) {
+      border-left-color: var(--violet);
+      background: linear-gradient(90deg, rgba(213, 139, 230, 0.08) 0%, var(--band) 80%);
+    }
+    .res-label {
+      font-family: var(--f-head);
+      font-weight: 700;
+      font-size: 14.5px;
+      color: var(--ink);
+    }
+    .res-sub {
+      margin-left: auto;
+      font-family: var(--f-ch);
+      font-size: 17px;
+      color: var(--mint);
+    }
+
+    /* Találatok száma (stream limit) */
+    .limit-bar {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--band);
+      border: 1.5px solid var(--line-3);
+      border-radius: 6px;
+    }
+    .limit-label {
+      font-family: var(--f-head);
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+    .limit-label small {
+      display: block;
+      margin-top: 2px;
+      font-family: var(--f-body, inherit);
+      font-weight: 400;
+      font-size: 11.5px;
+      color: var(--dim);
+    }
+    .limit-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .limit-chip {
+      min-width: 44px;
+      text-align: center;
+    }
+
+    /* Magyar Felirat (Subtitles) Toggle Card */
+    .subtitle-toggle-card {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 13px 16px;
+      background: var(--band);
+      border: 1.5px solid var(--line-3);
+      border-left: 3px solid var(--green);
+      border-radius: 6px;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+    }
+    .subtitle-toggle-card:hover {
+      background: var(--panel);
+    }
+    .subtitle-toggle-card.is-off {
+      border-left-color: var(--line-3);
+      opacity: 0.78;
+    }
+    .subtitle-toggle-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      flex: 1;
+    }
+    .subtitle-toggle-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .subtitle-toggle-title {
+      font-family: var(--f-head);
+      font-weight: 700;
+      font-size: 14.5px;
+      color: var(--ink);
+    }
+    .subtitle-toggle-desc {
+      font-size: 12.5px;
+      color: var(--dim-2);
+      line-height: 1.4;
+    }
+    .subtitle-toggle-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .subtitle-state-pill {
+      font-family: var(--f-ch);
+      font-size: 17px;
+      padding: 2px 9px;
+      border-radius: 4px;
+      border: 1px solid #065f46;
+      background: #052018;
+      color: var(--green);
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+    .subtitle-toggle-card.is-off .subtitle-state-pill {
+      border-color: var(--line-3);
+      background: var(--bg);
+      color: var(--mute);
+    }
+    .switch-pill {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .switch-pill input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .switch-slider {
+      position: absolute;
+      inset: 0;
+      background: #232323;
+      border: 1.5px solid var(--line-3);
+      border-radius: 999px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .switch-slider::before {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      left: 3px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-radius: 50%;
+      background: var(--dim);
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
+    }
+    .switch-pill input:checked + .switch-slider {
+      background: rgba(255, 123, 28, 0.22);
+      border-color: var(--green);
+    }
+    .switch-pill input:checked + .switch-slider::before {
+      transform: translate(20px, -50%);
+      background: var(--green);
+    }
+    .switch-pill input:focus-visible + .switch-slider {
+      outline: 2px solid var(--amber);
+      outline-offset: 2px;
+    }
+
+    /* CH 02 & CH 03: 4 Modern Interactive Dropdown Menus */
+    .dropdown-wrap {
+      border: 1.5px solid var(--line-3);
+      border-radius: 6px;
+      background: var(--band);
+      overflow: hidden;
+      transition: border-color 0.22s ease, box-shadow 0.22s ease;
+      margin-bottom: 12px;
+    }
+    .dropdown-wrap:hover {
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+    .dropdown-wrap.is-open {
+      border-color: rgba(255, 148, 54, 0.48);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
+    #vodCatalogsDropdownWrap.is-open,
+    #catalogsDropdownWrap.is-open {
+      border-color: rgba(167, 139, 250, 0.45);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
+    .dropdown-trigger {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px 0 0;
+      background: var(--band);
+      user-select: none;
+      transition: background-color 0.18s ease;
+    }
+    .dropdown-trigger:hover {
+      background: var(--band-2);
+    }
+    .dropdown-toggle-btn {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 10px 11px 14px;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .dropdown-toggle-btn:focus-visible {
+      outline: 2px solid var(--mint);
+      outline-offset: -2px;
+      border-radius: 5px;
+    }
+    .dropdown-header-text {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1 1 auto;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .dropdown-title-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .dropdown-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--panel);
+      border: 1px solid var(--line-3);
+      color: var(--green);
+      flex-shrink: 0;
+    }
+    #vodCatalogsDropdownWrap .dropdown-icon,
+    #catalogsDropdownWrap .dropdown-icon {
+      color: var(--violet);
+    }
+    .dropdown-title {
+      font-family: var(--f-head);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.015em;
+    }
+    .dropdown-badge {
+      font-family: var(--f-ch);
+      font-size: 16px;
+      padding: 1px 8px;
+      border-radius: 4px;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+    .badge-sources {
+      background: #1f0e03;
+      border: 1px solid #6b310a;
+      color: var(--green);
+    }
+    .badge-live-sources {
+      background: #061d1e;
+      border: 1px solid #195052;
+      color: var(--cyan);
+    }
+    .badge-vod-catalogs,
+    .badge-catalogs {
+      background: #170b1a;
+      border: 1px solid #4c2954;
+      color: var(--violet);
+    }
+    .badge-live-catalogs {
+      background: #240b10;
+      border: 1px solid #5a1c27;
+      color: var(--rose);
+    }
+    .dropdown-preview {
+      font-size: 12px;
+      color: var(--dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 320px;
+      display: inline-block;
+      opacity: 0.85;
+    }
+    .dropdown-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .chip-mini {
+      padding: 5px 10px;
+      font-size: 11.5px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .dropdown-chevron {
+      font-size: 11px;
+      color: var(--dim);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: auto;
+      flex-shrink: 0;
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease;
+      padding: 4px;
+      line-height: 1;
+    }
+    .tv-tools-inner {
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: rgba(0,0,0,0.22);
+    }
+    .tv-tools-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .tv-tools-actions .btn-action {
+      border-radius: 6px;
+      color: #ffffff;
+      text-decoration: none;
+      min-height: 40px;
+      padding: 0 16px;
+      font-size: 13px;
+    }
+    .dropdown-wrap.is-open .dropdown-chevron {
+      transform: rotate(180deg);
+      color: var(--mint);
+    }
+    #vodCatalogsDropdownWrap.is-open .dropdown-chevron,
+    #catalogsDropdownWrap.is-open .dropdown-chevron {
+      color: var(--violet);
+    }
+
+    /* Smooth accordion animation using grid-template-rows */
+    .dropdown-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+      opacity: 0;
+      border-top: 1px solid transparent;
+    }
+    .dropdown-wrap.is-open .dropdown-panel {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      border-top-color: var(--line);
+    }
+    .dropdown-panel-inner {
+      overflow: hidden;
+      min-height: 0;
+    }
+    .dropdown-panel .clean-list {
+      border: none;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    /* CH 02 & CH 03: Compact Vertical List (cleanyour.tv guide list) */
+    .clean-list {
+      border: 1.5px solid var(--line-3);
+      border-radius: 6px;
+      background: var(--band);
+      overflow: hidden;
+    }
+    .list-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--line);
+      border-left: 3px solid transparent;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.16s ease, border-color 0.16s ease, opacity 0.16s ease, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), padding-left 0.18s ease;
+    }
+    .list-row:last-child {
+      border-bottom: none;
+    }
+    .list-row:hover {
+      background: var(--panel);
+      padding-left: 16px;
+    }
+    .list-row:active {
+      transform: scale(0.992);
+    }
+    .list-row:not(:has(input:checked)) {
+      opacity: 0.45;
+    }
+
+    /* Tasteful subtle row tints and left border accents */
+    .list-row[data-tier="verified"]:has(input:checked) {
+      border-left-color: var(--green);
+      background: linear-gradient(90deg, rgba(255, 123, 28, 0.05) 0%, var(--band) 60%);
+    }
+    .list-row[data-tier="community"]:has(input:checked) {
+      border-left-color: var(--gold);
+      background: linear-gradient(90deg, rgba(255, 204, 77, 0.05) 0%, var(--band) 60%);
+    }
+    .list-row[data-tier="selfhost"]:has(input:checked) {
+      border-left-color: var(--cyan);
+      background: linear-gradient(90deg, rgba(127, 227, 224, 0.05) 0%, var(--band) 60%);
+    }
+    .list-row[data-cat="livetv"]:has(input:checked) {
+      border-left-color: var(--rose);
+      background: linear-gradient(90deg, rgba(255, 82, 119, 0.06) 0%, var(--band) 60%);
+    }
+    .list-row[data-cat="classics"]:has(input:checked) {
+      border-left-color: var(--gold);
+      background: linear-gradient(90deg, rgba(255, 204, 77, 0.05) 0%, var(--band) 60%);
+    }
+    .list-row[data-cat="top"]:has(input:checked) {
+      border-left-color: var(--green);
+      background: linear-gradient(90deg, rgba(255, 123, 28, 0.05) 0%, var(--band) 60%);
+    }
+    .list-row[data-cat="stream"]:has(input:checked) {
+      border-left-color: var(--violet);
+      background: linear-gradient(90deg, rgba(213, 139, 230, 0.05) 0%, var(--band) 60%);
+    }
+
+    .row-idx {
+      font-family: var(--f-ch);
+      font-size: 18px;
+      color: var(--mute);
+      width: 24px;
+      flex: 0 0 24px;
+      line-height: 1;
+    }
+    .list-row:has(input:checked) .row-idx {
+      color: var(--mint);
+    }
+    .row-name {
+      font-family: var(--f-head);
+      font-weight: 700;
+      font-size: 14.5px;
+      color: var(--ink);
+      min-width: 165px;
+      flex: 0 0 175px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .row-desc {
+      color: var(--dim-2);
+      font-size: 13.5px;
+      flex: 1;
+      min-width: 180px;
+    }
+    .row-meta {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      white-space: nowrap;
+    }
+
+    /* Rich, Tasteful Tags */
+    .tag {
+      font-family: var(--f-mono);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid var(--line-3);
+      color: var(--dim);
+      background: var(--bg);
+    }
+    .tag-ok {
+      color: var(--green);
+      border-color: #065f46;
+      background: #052018;
+    }
+    .tag-warn {
+      color: var(--amber);
+      border-color: #634812;
+      background: #1c1404;
+    }
+    .tag-sh {
+      color: var(--cyan);
+      border-color: #1e4b52;
+      background: #07161a;
+    }
+    .tag-live {
+      color: #ff6b8b;
+      border-color: #681d2c;
+      background: #20070e;
+      font-weight: 600;
+    }
+    .tag-gold {
+      color: var(--gold);
+      border-color: #664d12;
+      background: #1c1404;
+    }
+    .tag-stream {
+      color: var(--violet);
+      border-color: #4c2954;
+      background: #170b1a;
+    }
+    .tag-stream.s-netflix {
+      color: #ff5e5e;
+      border-color: #5c1818;
+      background: #1d0909;
+    }
+    .tag-stream.s-max {
+      color: #a78bfa;
+      border-color: #40306e;
+      background: #140d25;
+    }
+    .tag-stream.s-disney {
+      color: #38bdf8;
+      border-color: #154c6e;
+      background: #081a28;
+    }
+    .tag-stream.s-skyshowtime {
+      color: #c084fc;
+      border-color: #4c207a;
+      background: #160a26;
+    }
+    .tag-stream.s-prime {
+      color: #60a5fa;
+      border-color: #1d3b70;
+      background: #081427;
+    }
+
+    /* CH 04: Stream Tester */
+    .tester-box {
+      border: 1.5px solid var(--line-3);
+      border-radius: 6px;
+      background: var(--band);
+      padding: 14px;
+    }
+    .search-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .select-input, .text-input {
+      background: var(--bg);
+      border: 1.5px solid var(--line-3);
+      border-radius: 5px;
+      color: var(--ink);
+      padding: 9px 12px;
+      font-family: var(--f-body);
+      font-size: 14px;
+    }
+    .text-input {
+      flex: 1;
+      min-width: 0;
+    }
+    .text-input:focus, .select-input:focus {
+      border-color: var(--mint);
+    }
+    .preset-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--mute);
+      margin-bottom: 12px;
+    }
+    .preset-link {
+      font-family: var(--f-mono);
+      font-size: 12px;
+      color: var(--dim);
+      background: var(--bg);
+      border: 1px solid var(--line-2);
+      border-radius: 4px;
+      padding: 4px 8px;
+      cursor: pointer;
+      transition: color 0.12s, border-color 0.12s, background-color 0.12s, transform 0.12s;
+    }    .preset-link:hover {
+      color: var(--mint);
+      border-color: var(--mint);
+      background: var(--panel);
+      transform: translateY(-1px);
+    }
+    .preset-link:active {
+      transform: scale(0.96);
+    }
+
+    /* NetMozi belépés kártya */
+    .netmozi-help {
+      margin: 0 0 10px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--dim);
+    }
+    .netmozi-help code {
+      font-family: var(--f-mono);
+      font-size: 11.5px;
+      color: var(--cyan);
+      background: var(--bg);
+      border: 1px solid var(--line-2);
+      border-radius: 3px;
+      padding: 1px 5px;
+    }
+    .netmozi-status {
+      font-family: var(--f-mono);
+      font-size: 12px;
+      color: var(--mute);
+      padding: 7px 10px;
+      border-radius: 4px;
+      border: 1px dashed var(--line-2);
+      background: var(--bg);
+      word-break: break-word;
+    }
+    .netmozi-status.is-ok {
+      color: var(--green);
+      border-color: #065f46;
+    }
+    .netmozi-status.is-error {
+      color: var(--rose);
+      border-color: #681d2c;
+    }
+    .netmozi-cookie-block {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--line-2);
+    }
+    .netmozi-cookie-title {
+      font-family: var(--f-mono);
+      font-size: 11.5px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--mute);
+      margin-bottom: 6px;
+    }
+    .netmozi-cookie-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+      flex-wrap: wrap;
+    }
+    .netmozi-cookie {
+      flex: 1;
+      min-width: 220px;
+      min-height: 46px;
+      resize: vertical;
+      background: var(--bg);
+      border: 1.5px solid var(--line-3);
+      border-radius: 5px;
+      color: var(--ink);
+      padding: 8px 10px;
+      font-family: var(--f-mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+    }
+    .netmozi-cookie:focus {
+      border-color: var(--mint);
+    }
+
+    /* Series Selector Bar */
+    .series-bar {
+      background: var(--band-2);
+      border: 1.5px solid var(--line-3);
+      border-left: 3px solid var(--cyan);
+      border-radius: 6px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .series-bar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .series-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--f-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 4px 10px;
+      border-radius: 5px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .series-ico {
+      font-size: 14px;
+    }
+    .series-ep-nav {
+      display: flex;
+      gap: 6px;
+    }
+    .btn-step {
+      font-family: var(--f-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--dim);
+      background: var(--bg);
+      border: 1px solid var(--line-2);
+      border-radius: 4px;
+      padding: 5px 10px;
+      cursor: pointer;
+      transition: all 0.12s;
+      user-select: none;
+    }
+    .btn-step:hover:not(:disabled) {
+      color: var(--mint);
+      border-color: var(--mint);
+      background: var(--panel);
+    }
+    .btn-step:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .series-bar-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .control-group-ep {
+      flex: 1;
+      min-width: 240px;
+    }
+    .control-label {
+      font-family: var(--f-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--mute);
+      letter-spacing: 0.5px;
+    }
+    .select-season {
+      min-width: 140px;
+      background: var(--bg);
+    }
+    .select-episode {
+      flex: 1;
+      min-width: 200px;
+      background: var(--bg);
+      text-overflow: ellipsis;
+    }
+
+    .matched-banner {
+      display: none;
+      font-family: var(--f-mono);
+      font-size: 12.5px;
+      color: var(--green);
+      background: #052018;
+      border: 1px solid #065f46;
+      border-radius: 5px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+    }
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      color: var(--mute);
+    }
+    .results-list {
+      border: 1px solid var(--line-2);
+      border-radius: 5px;
+      background: var(--bg);
+      max-height: 420px;
+      overflow-y: auto;
+    }
+    .results-empty {
+      padding: 14px;
+      color: var(--mute);
+      font-family: var(--f-mono);
+      font-size: 12.5px;
+    }
+    .stream-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--line);
+      animation: fadeSlideUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+      transition: background-color 0.15s ease, padding-left 0.15s ease;
+    }
+    .stream-row:last-child { border-bottom: none; }
+    .stream-row:hover {
+      background: var(--band-2);
+      padding-left: 16px;
+    }
+    .stream-main {
+      flex: 1;
+      min-width: 0;
+    }
+    .stream-title-line {
+      font-family: var(--f-head);
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .stream-idx {
+      font-family: var(--f-ch);
+      font-size: 17px;
+      color: var(--mint);
+      font-weight: 400;
+    }
+    .stream-sub-line {
+      font-family: var(--f-mono);
+      color: var(--dim-2);
+      font-size: 11.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .q-tag {
+      font-family: var(--f-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--line-3);
+      color: var(--dim);
+    }
+    .q-tag.q1080 { color: var(--green); border-color: #065f46; background: #052018; }
+    .q-tag.q720 { color: var(--cyan); border-color: #1e4b52; background: #07161a; }
+    .q-tag.q480 { color: var(--amber); border-color: #634812; background: #1c1404; }
+    .q-tag.q360 { color: var(--violet); border-color: #4c2954; background: #170b1a; }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #141414;
+      color: var(--ink);
+      border: 1.5px solid var(--mint);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
+      padding: 11px 20px;
+      border-radius: 6px;
+      font-family: var(--f-mono);
+      font-size: 13px;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+      text-align: center;
+      max-width: 90vw;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* Footer */
+    .footer {
+      margin: 32px 0 76px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      font-size: 12.5px;
+      color: var(--mute);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Tablet & Mobile Header Ordering (keep GitHub button on row 1 with Logo) */
+    @media (max-width: 860px) {
+      .head-bar {
+        row-gap: 8px;
+        column-gap: 8px;
+      }
+      .logo {
+        order: 1;
+        flex: 1;
+        min-width: 0;
+      }
+      .head-right {
+        order: 2;
+        flex-shrink: 0;
+        margin-left: auto;
+      }
+      .navlinks {
+        order: 3;
+        width: 100%;
+        border-top: 1px solid var(--line);
+        padding-top: 8px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .navlinks a {
+        flex: 1 1 calc(50% - 6px);
+        text-align: center;
+        justify-content: center;
+        display: inline-flex;
+        align-items: center;
+        min-height: 36px;
+        background: var(--band);
+        border: 1px solid var(--line-2);
+      }
+      .dropdown-trigger {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 0;
+        gap: 0;
+      }
+      .dropdown-toggle-btn {
+        width: 100%;
+        padding: 12px 14px;
+      }
+      .dropdown-actions {
+        width: 100%;
+        padding: 8px 14px 10px;
+        border-top: 1px dashed var(--line-2);
+        background: rgba(0, 0, 0, 0.16);
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+    }
+
+    /* Mobile Phone Optimizations (<= 640px and <= 400px) */
+    @media (max-width: 640px) {
+      .site-head {
+        position: static;
+      }
+      .wrap {
+        padding: 0 12px;
+      }
+      .head-bar {
+        row-gap: 6px;
+        column-gap: 8px;
+        min-height: 48px;
+        padding: 8px 0;
+      }
+      .logo {
+        font-size: 15px;
+        gap: 7px;
+      }
+      .logo-word {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .logo-mark {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+      }
+      .logo-ver {
+        font-size: 14px;
+        padding: 0 5px;
+        flex-shrink: 0;
+      }
+      .pill-btn {
+        min-height: 34px;
+        padding: 0 10px;
+        font-size: 12px;
+        flex-shrink: 0;
+      }
+      .hero-logo {
+        width: 48px;
+        height: 48px;
+        border-radius: 11px;
+      }
+      .navlinks {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        padding: 8px 0 2px;
+      }
+      .navlinks a {
+        padding: 6px 8px;
+        font-size: 12.5px;
+        min-height: 38px;
+      }
+
+      .hero {
+        padding: 18px 0 16px;
+      }
+      .kicker {
+        font-size: 17px;
+      }
+      .hero h1 {
+        font-size: 25px;
+      }
+      .hero .lede {
+        font-size: 14px;
+        margin-bottom: 14px;
+      }
+
+      .manifest-head {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        padding: 8px 12px;
+        font-size: 16px;
+      }
+      .manifest-head span:last-child {
+        font-size: 11px;
+        word-break: break-word;
+      }
+      .manifest-url {
+        font-size: 12px;
+        padding: 10px 12px;
+        width: 100%;
+        min-width: 0;
+      }
+      .manifest-actions {
+        width: 100%;
+        border-left: none;
+        border-top: 2px solid var(--ink);
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      .manifest-actions .btn-action {
+        min-height: 46px;
+        padding: 0 10px;
+        font-size: 13px;
+        border-right: none;
+      }
+      .manifest-actions .btn-stremio {
+        border-right: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      .manifest-actions .btn-copy {
+        grid-column: span 2;
+        border-top: 1px solid var(--line-3);
+      }
+
+      .res-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .res-item {
+        padding: 11px 10px;
+        gap: 8px;
+        min-height: 46px;
+      }
+      .res-label {
+        font-size: 13.5px;
+      }
+      .res-sub {
+        font-size: 15px;
+      }
+
+      .subtitle-toggle-card {
+        padding: 12px;
+        gap: 10px;
+        align-items: flex-start;
+      }
+      .subtitle-toggle-title {
+        font-size: 14px;
+      }
+      .subtitle-toggle-desc {
+        font-size: 12px;
+      }
+      .subtitle-toggle-control {
+        gap: 8px;
+        margin-top: 2px;
+      }
+
+      .sec-head {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .sec-actions {
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .sec-actions .btn-chip {
+        flex: 1 1 auto;
+        min-height: 38px;
+        padding: 6px 10px;
+        font-size: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      }
+
+      /* Dropdown on mobile (clean trigger button + sibling action bar) */
+      .dropdown-trigger {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 0;
+        gap: 0;
+      }
+      .dropdown-toggle-btn {
+        width: 100%;
+        padding: 12px 12px;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      .dropdown-header-text {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+      .dropdown-title {
+        white-space: normal;
+        font-size: 14.5px;
+        line-height: 1.25;
+      }
+      .dropdown-preview {
+        width: 100%;
+        max-width: 100%;
+        font-size: 11.5px;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+        line-height: 1.35;
+      }
+      .dropdown-chevron {
+        padding: 6px;
+        margin-top: 2px;
+      }
+      .dropdown-actions {
+        width: 100%;
+        padding: 8px 12px 10px;
+        border-top: 1px dashed var(--line-2);
+        background: rgba(0, 0, 0, 0.16);
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .chip-mini {
+        flex: 1 1 auto;
+        min-height: 36px;
+        padding: 6px 10px;
+        font-size: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      }
+
+      /* Clean non-truncating stacked list on mobile */
+      .list-row {
+        display: grid;
+        grid-template-columns: 20px 24px minmax(0, 1fr);
+        grid-template-areas:
+          "cb idx name"
+          "desc desc desc"
+          "meta meta meta";
+        row-gap: 5px;
+        column-gap: 8px;
+        padding: 12px 11px;
+        align-items: start;
+      }
+      .list-row:hover {
+        padding-left: 11px;
+      }
+      .list-row .clean-cb {
+        grid-area: cb;
+        margin-top: 2px;
+      }
+      .list-row .row-idx {
+        grid-area: idx;
+        width: auto;
+        flex: none;
+        font-size: 16px;
+        margin-top: 1px;
+      }
+      .list-row .row-name {
+        grid-area: name;
+        min-width: 0;
+        flex: none;
+        font-size: 14.5px;
+        line-height: 1.3;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+      }
+      .list-row .row-desc {
+        grid-area: desc;
+        min-width: 0;
+        padding-left: 30px;
+        font-size: 12.5px;
+        line-height: 1.4;
+        white-space: normal;
+      }
+      .list-row .row-meta {
+        grid-area: meta;
+        margin-left: 0;
+        padding-left: 30px;
+        flex-wrap: wrap;
+        white-space: normal;
+        gap: 5px;
+      }
+
+      /* Stream tester mobile */
+      .tester-box {
+        padding: 12px;
+      }
+      .search-bar {
+        flex-direction: column;
+      }
+      .select-input, .text-input {
+        width: 100%;
+        min-width: 0;
+        min-height: 44px;
+        font-size: 16px; /* Prevents iOS Safari auto-zoom */
+      }
+      .search-bar .btn-action {
+        width: 100%;
+        min-height: 46px;
+      }
+      .preset-line {
+        font-size: 12px;
+        gap: 6px;
+      }
+      .preset-link {
+        padding: 6px 10px;
+        min-height: 36px;
+        font-size: 12px;
+        display: inline-flex;
+        align-items: center;
+      }
+      .filter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        overflow-x: visible;
+        gap: 6px;
+        padding-bottom: 10px;
+      }
+      .filter-bar .btn-chip {
+        white-space: nowrap;
+        min-height: 36px;
+        padding: 6px 10px;
+        display: inline-flex;
+        align-items: center;
+      }
+      .results-list {
+        max-height: none;
+        overflow-y: visible;
+      }
+      .stream-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        padding: 12px 10px;
+      }
+      .stream-row:hover {
+        padding-left: 10px;
+      }
+      .stream-title-line {
+        font-size: 13.5px;
+        flex-wrap: wrap;
+        white-space: normal;
+        gap: 6px;
+      }
+      .stream-sub-line {
+        font-size: 11.5px;
+        white-space: normal;
+        word-break: break-word;
+      }
+      .stream-row .btn-chip {
+        width: 100%;
+        text-align: center;
+        justify-content: center;
+        min-height: 44px;
+        font-size: 13.5px;
+        display: inline-flex;
+        align-items: center;
+      }
+
+      .series-bar {
+        padding: 10px;
+      }
+      .series-ep-nav {
+        width: 100%;
+      }
+      .btn-step {
+        flex: 1;
+        min-height: 40px;
+        font-size: 12px;
+      }
+      .series-bar-controls {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .control-group {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .control-group-ep {
+        min-width: unset;
+      }
+      .select-season, .select-episode {
+        flex: 1;
+      }
+
+      .tv-tools-inner {
+        padding: 12px;
+      }
+      .tv-tools-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .tv-tools-actions .btn-action {
+        width: 100%;
+        min-height: 44px;
+        padding: 0 10px;
+        font-size: 12.5px;
+      }
+
+      .footer {
+        flex-direction: column;
+        gap: 8px;
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .manifest-actions {
+        grid-template-columns: 1fr;
+      }
+      .manifest-actions .btn-stremio {
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      .manifest-actions .btn-copy {
+        grid-column: span 1;
+      }
+      .res-bar {
+        grid-template-columns: 1fr;
+      }
+      .tv-tools-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-head">
+    <div class="wrap head-bar">
+      <a href="/configure" class="logo">
+        <img src="/logo.svg?v=3" class="logo-mark" alt="Online Magyar" width="44" height="44" />
+        <span class="logo-word">Online Magyar</span>
+      </a>
+
+      <nav class="navlinks">
+        <a href="#ch01">Beállítások</a>
+        <a href="#ch02">Források</a>
+        <a href="#ch03">Katalógusok</a>
+        <a href="#ch04">Tesztelő</a>
+      </nav>
+
+      <div class="head-right">
+        <a href="https://github.com/Bukule/online-magyar-2.0" target="_blank" rel="noopener" class="pill-btn pill-gh">GitHub ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- MIGRATION CARD (only shown if instance sets MIGRATION_NOTICE_URL) -->
+    <section class="migration-banner" id="vercelMigrationBanner" style="display:none" aria-live="polite">
+      <div class="migration-pill">🟨 ÚJ SZERVER ELÉRHETŐ</div>
+      <h2>Válts az új <span>szerver linkre</span>!</h2>
+      <p>
+        Az alábbi gombokkal 1 kattintással átviheted a jelenlegi beállításaidat az új szerverre.
+      </p>
+      <div class="migration-target-url" id="migrationManifestUrl"></div>
+      <div class="migration-actions">
+        <a class="btn-action btn-stremio" id="migrationStremioBtn" href="#">🚀 Új Stremio →</a>
+        <button type="button" class="btn-action btn-nuvio" onclick="installMigrationNuvio()">⚡ Új Nuvio →</button>
+        <button type="button" class="btn-action btn-gold" onclick="copyMigrationManifest()">📋 Új link másolása</button>
+        <a class="btn-action btn-copy" id="migrationOpenBtn" href="/uj-link.html" target="_blank" rel="noopener">📱 QR oldal →</a>
+      </div>
+    </section>
+
+    <!-- HERO & MANIFEST INSTALL (FIRST ABOVE THE FOLD) -->
+    <section class="hero">
+      <div class="hero-rule">
+        <div class="hero-title-row">
+          <img src="/logo.svg?v=3" class="hero-logo" alt="Online Magyar" width="56" height="56" />
+          <h1>Online <span>Magyar</span></h1>
+        </div>
+      </div>
+      <p class="lede">
+        Magyar szinkronos és feliratos filmek és sorozatok.
+        Állítsd be lent amire szükséged van, vagy telepítsd rögtön az alábbi linkkel:
+      </p>
+
+      <div class="manifest-box">
+        <div class="manifest-head">
+          <span>ADDON MANIFEST LINK</span>
+          <span id="activeSummaryBadge">13 forrás · 11 katalógus · 4 felbontás · HU felirat BE</span>
+        </div>
+        <div class="manifest-row">
+          <div class="manifest-url" id="manifestUrl">Betöltés...</div>
+          <div class="manifest-actions">
+            <a class="btn-action btn-stremio" id="stremioInstallBtn" href="#">
+              <span class="btn-ico">🚀</span> Stremio Telepítés →
+            </a>
+            <button type="button" class="btn-action btn-nuvio" onclick="installNuvio()" id="nuvioInstallBtn">
+              <span class="btn-ico">⚡</span> Nuvio Telepítés →
+            </button>
+            <button type="button" class="btn-action btn-copy" onclick="copyManifest()" id="copyBtn">
+              <span class="btn-ico">📋</span> Link másolása
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 01: RESOLUTIONS & SUBTITLES -->
+    <section class="sec" id="ch01">
+      <div class="sec-head">
+        <div class="sec-title">
+          <span class="ch-badge c-cyan">01</span>
+          <h2>Felbontás &amp; Magyar feliratok</h2>
+        </div>
+        <div class="sec-actions">
+          <button type="button" class="btn-chip" onclick="setResolutions(['1080p','720p','480p','360p'])">Minden felbontás</button>
+          <button type="button" class="btn-chip" onclick="setResolutions(['1080p','720p'])">Csak HD (1080p+720p)</button>
+          <button type="button" class="btn-chip" onclick="setResolutions(['1080p'])">Csak 1080p FHD</button>
+        </div>
+      </div>
+
+      <div class="res-bar" id="resolutionsGrid">
+        <label class="res-item" data-res="1080p">
+          <input type="checkbox" class="clean-cb" value="1080p" checked onchange="onConfigChange()" />
+          <span class="res-label">1080p FHD</span>
+          <span class="res-sub">FULL HD</span>
+        </label>
+        <label class="res-item" data-res="720p">
+          <input type="checkbox" class="clean-cb" value="720p" checked onchange="onConfigChange()" />
+          <span class="res-label">720p HD</span>
+          <span class="res-sub">HD</span>
+        </label>
+        <label class="res-item" data-res="480p">
+          <input type="checkbox" class="clean-cb" value="480p" checked onchange="onConfigChange()" />
+          <span class="res-label">480p SD</span>
+          <span class="res-sub">SD</span>
+        </label>
+        <label class="res-item" data-res="360p">
+          <input type="checkbox" class="clean-cb" value="360p" checked onchange="onConfigChange()" />
+          <span class="res-label">360p LQ</span>
+          <span class="res-sub">MOBIL</span>
+        </label>
+      </div>
+
+      <div class="limit-bar" id="streamLimitBar">
+        <span class="limit-label">Találatok száma
+          <small>Hány stream jelenjen meg a lejátszó listájában? (Alap: mind)</small>
+        </span>
+        <div class="limit-chips" role="group" aria-label="Találatok száma">
+          <button type="button" class="btn-chip limit-chip" data-limit="3" onclick="setStreamLimit(3)">3</button>
+          <button type="button" class="btn-chip limit-chip" data-limit="5" onclick="setStreamLimit(5)">5</button>
+          <button type="button" class="btn-chip limit-chip" data-limit="10" onclick="setStreamLimit(10)">10</button>
+          <button type="button" class="btn-chip limit-chip active" data-limit="0" onclick="setStreamLimit(0)">Mind</button>
+        </div>
+      </div>
+
+      <label class="subtitle-toggle-card" id="subtitleToggleCard" for="subtitlesToggle">
+        <div class="subtitle-toggle-info">
+          <div class="subtitle-toggle-title-row">
+            <span class="subtitle-toggle-title">📝 Magyar Feliratok (OpenSubtitles HU)</span>
+            <span class="tag tag-ok">Zero Proxy · Csak HU</span>
+          </div>
+          <span class="subtitle-toggle-desc">Automatikus magyar (.srt) felirat keresés idegen nyelvű filmekhez és sorozatokhoz (IMDb + TMDB támogatással).</span>
+        </div>
+        <div class="subtitle-toggle-control">
+          <span class="subtitle-state-pill" id="subtitlesStateBadge">BEKAPCSOLVA</span>
+          <span class="switch-pill">
+            <input type="checkbox" id="subtitlesToggle" checked onchange="onConfigChange()" aria-label="Magyar feliratok engedélyezése" />
+            <span class="switch-slider" aria-hidden="true"></span>
+          </span>
+        </div>
+      </label>
+    </section>
+
+        <!-- 02: SOURCES -->
+    <section class="sec" id="ch02">
+      <div class="sec-head">
+        <div class="sec-title">
+          <span class="ch-badge c-green">02</span>
+          <h2>Források</h2>
+        </div>
+      </div>
+
+      <!-- Dropdown 1: Film & Sorozat VOD Források (13 Scraper) -->
+      <div class="dropdown-wrap" id="sourcesDropdownWrap">
+        <div class="dropdown-trigger">
+          <button type="button" class="dropdown-toggle-btn" id="sourcesDropdownTrigger" aria-expanded="false" aria-controls="sourcesDropdownPanel" onclick="toggleDropdown('sources')">
+            <span class="dropdown-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+            </span>
+            <span class="dropdown-header-text">
+              <span class="dropdown-title-line">
+                <span class="dropdown-title">Film &amp; Sorozat Források</span>
+                <span class="dropdown-badge badge-sources" id="sourcesDropdownCount">13 / 13 aktív</span>
+              </span>
+              <span class="dropdown-preview" id="sourcesDropdownPreview">Minden VOD forrás aktív (13/13)</span>
+            </span>
+            <span class="dropdown-chevron" aria-hidden="true">▼</span>
+          </button>
+          <div class="dropdown-actions">
+            <button type="button" class="btn-chip chip-mini" onclick="toggleAllVodSources(true)">Mind be</button>
+            <button type="button" class="btn-chip chip-mini" onclick="toggleAllVodSources(false)">Mind ki</button>
+          </div>
+        </div>
+
+        <div class="dropdown-panel" id="sourcesDropdownPanel">
+          <div class="dropdown-panel-inner">
+            <div class="clean-list" id="sourcesGrid">
+              <label class="list-row" data-tier="verified">
+                <input type="checkbox" class="clean-cb" value="mediaklikk" checked onchange="onConfigChange()" />
+                <span class="row-idx">01</span>
+                <span class="row-name">MédiaKlikk (MTVA)</span>
+                <span class="row-desc">Klasszikus mesék és sorozatok a MédiaKlikk archívumából</span>
+                <span class="row-meta"><span class="tag tag-ok">Hivatalos MTVA</span></span>
+              </label>
+              <label class="list-row" data-tier="verified">
+                <input type="checkbox" class="clean-cb" value="jobbmintatv" checked onchange="onConfigChange()" />
+                <span class="row-idx">02</span>
+                <span class="row-name">JobbMintATv</span>
+                <span class="row-desc">Mozifilmek és sorozat epizódok (Videa MP4 &amp; OK.ru 1080p HLS)</span>
+                <span class="row-meta"><span class="tag tag-ok">IMDb ellenőrzött</span></span>
+              </label>
+              <label class="list-row" data-tier="verified">
+                <input type="checkbox" class="clean-cb" value="filmezek" checked onchange="onConfigChange()" />
+                <span class="row-idx">03</span>
+                <span class="row-name">Filmezek.com</span>
+                <span class="row-desc">Több tárhelyes magyar film- és sorozatgyűjtemény (Videa &amp; OK.ru 1080p)</span>
+                <span class="row-meta"><span class="tag tag-ok">IMDb ellenőrzött</span></span>
+              </label>
+              <label class="list-row" data-tier="community">
+                <input type="checkbox" class="clean-cb" value="videa" checked onchange="onConfigChange()" />
+                <span class="row-idx">04</span>
+                <span class="row-name">Videa.hu</span>
+                <span class="row-desc">RC4 XML dekódoló — közvetlen 1080p/720p MP4 streamek</span>
+                <span class="row-meta"><span class="tag tag-warn">Közösségi MP4</span></span>
+              </label>
+              <label class="list-row" data-tier="community">
+                <input type="checkbox" class="clean-cb" value="indavideo" checked onchange="onConfigChange()" />
+                <span class="row-idx">05</span>
+                <span class="row-name">Indavideo.hu</span>
+                <span class="row-desc">Dinamikus amfphp token feloldó — 720p/360p MP4</span>
+                <span class="row-meta"><span class="tag tag-warn">Közösségi MP4</span></span>
+              </label>
+              <label class="list-row" data-tier="community">
+                <input type="checkbox" class="clean-cb" value="filmvilag2" checked onchange="onConfigChange()" />
+                <span class="row-idx">06</span>
+                <span class="row-name">Filmvilág2</span>
+                <span class="row-desc">Magyar szinkronos teljes filmek (Videa, Indavideo, OK.ru)</span>
+                <span class="row-meta"><span class="tag tag-warn">Cím alapú</span></span>
+              </label>
+              <label class="list-row" data-tier="verified">
+                <input type="checkbox" class="clean-cb" value="mesefilm" checked onchange="onConfigChange()" />
+                <span class="row-idx">07</span>
+                <span class="row-name">MeseKincstár</span>
+                <span class="row-desc">Családi animációk, bábfilmek és mesék (évszám/hossz szűrővel)</span>
+                <span class="row-meta"><span class="tag tag-ok">Ellenőrzött</span></span>
+              </label>
+              <label class="list-row" data-tier="community">
+                <input type="checkbox" class="clean-cb" value="videakid" checked onchange="onConfigChange()" />
+                <span class="row-idx">08</span>
+                <span class="row-name">Videakid.hu</span>
+                <span class="row-desc">Gyerekfilmek, rajzfilmek és mesék közvetlen MP4-ben</span>
+                <span class="row-meta"><span class="tag tag-warn">Közösségi</span></span>
+              </label>
+              <label class="list-row" data-tier="verified">
+                <input type="checkbox" class="clean-cb" value="netmozi" checked onchange="onConfigChange()" />
+                <span class="row-idx">09</span>
+                <span class="row-name">NetMozi</span>
+                <span class="row-desc">Szinkronos filmek és sorozatok (vTube, StreamRuby, LuluVid, MixDrop — 0 Proxy)</span>
+                <span class="row-meta"><span class="tag tag-live">100% Vercel &amp; Self-Host</span><span class="tag tag-ok">Közvetlen • 0 Proxy</span></span>
+              </label>
+              <label class="list-row" data-tier="selfhost">
+                <input type="checkbox" class="clean-cb" value="sorozatoknet" checked onchange="onConfigChange()" />
+                <span class="row-idx">10</span>
+                <span class="row-name">Sorozatok.net</span>
+                <span class="row-desc">Hunter JS dekódoló sorozat epizódokhoz</span>
+                <span class="row-meta"><span class="tag tag-sh">VOE Self-Host</span></span>
+              </label>
+              <label class="list-row" data-tier="selfhost">
+                <input type="checkbox" class="clean-cb" value="narutokun" checked onchange="onConfigChange()" />
+                <span class="row-idx">11</span>
+                <span class="row-name">Naruto-Kun.Hu</span>
+                <span class="row-desc">Anime adatlapok, online részek (Videa/Indavideo) — bejelentkezéssel</span>
+                <span class="row-meta"><span class="tag tag-warn">Anime</span><span class="tag tag-sh">Csak Self-Host</span></span>
+              </label>
+              <label class="list-row" data-tier="selfhost">
+                <input type="checkbox" class="clean-cb" value="hdmozi" checked onchange="onConfigChange()" />
+                <span class="row-idx">12</span>
+                <span class="row-name">HDMozi</span>
+                <span class="row-desc">1080p FHD AES-128 HLS mozifilmek és sorozatok</span>
+                <span class="row-meta"><span class="tag tag-ok">IMDb ellenőrzött</span><span class="tag tag-sh">Csak Self-Host</span></span>
+              </label>
+              <label class="list-row" data-tier="selfhost">
+                <input type="checkbox" class="clean-cb" value="dmdamedia" checked onchange="onConfigChange()" />
+                <span class="row-idx">13</span>
+                <span class="row-name">DMDamedia</span>
+                <span class="row-desc">Magyar szinkronos sorozatok és filmek</span>
+                <span class="row-meta"><span class="tag tag-warn">Cím alapú</span><span class="tag tag-sh">Csak Self-Host</span></span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- NetMozi belépés (linkhez kötött vagy közös fiók) -->
+    <section class="sec" id="netmoziAuthSec">
+      <div class="sec-head">
+        <div class="sec-title">
+          <span class="ch-badge c-rose">02b</span>
+          <h2>NetMozi belépés</h2>
+        </div>
+        <div class="sec-actions">
+          <span class="tag" id="netmoziAuthBadge">Betöltés…</span>
+        </div>
+      </div>
+
+      <div class="tester-box">
+        <p class="netmozi-help">
+          Bejelentkezve a NetMozi nem kér CAPTCHA-t, ezért a linkjeid megbízhatóan működnek.
+          A fiók a konténer <code>config/netmozi.json</code> fájljába kerül – a jelszó nem utazik a manifest linkben,
+          csak egy rövid fiók-azonosító. Az alapértelmezett <strong>„Minden linkhez”</strong> módban elég egyszer
+          beállítani: utána a megosztott manifest link <strong>mindenkinél</strong> ezzel a fiókkal működik, nekik
+          nem kell külön belépniük.
+          A jelszavas belépést a NetMozi reCAPTCHA-val védi: ha a konténerből nem sikerül, használd a
+          lenti <strong>munkamenet-átvételt</strong>.
+        </p>
+        <div class="search-bar">
+          <input type="text" id="netmoziUser" class="text-input" placeholder="NetMozi felhasználónév" autocomplete="username" />
+          <input type="password" id="netmoziPass" class="text-input" placeholder="NetMozi jelszó" autocomplete="current-password" onkeydown="if(event.key==='Enter')saveNetMoziLogin()" />
+          <select id="netmoziScope" class="select-input" title="Minden linkhez: a megosztott link mindenkinél ezzel a fiókkal működik">
+            <option value="shared" selected>Minden linkhez (közös)</option>
+            <option value="link">Csak ehhez a linkhez</option>
+          </select>
+          <button type="button" class="btn-action btn-copy" style="border-radius:5px" id="netmoziLoginBtn" onclick="saveNetMoziLogin()">Belépés</button>
+          <button type="button" class="btn-chip" id="netmoziLogoutBtn" onclick="clearNetMoziLogin()">Belépés törlése</button>
+        </div>
+        <div class="netmozi-status" id="netmoziAuthStatus">Beállítás betöltése…</div>
+
+        <div class="netmozi-cookie-block">
+          <div class="netmozi-cookie-title">Munkamenet átvétele böngészőből (ajánlott)</div>
+          <p class="netmozi-help">
+            A NetMozi a jelszavas belépést reCAPTCHA-val és IP-korláttal védi, ezért a konténerből
+            néha nem sikerül. Ilyenkor lépj be a saját böngésződben a netmozi.com oldalon, majd
+            F12 → Network → egy netmozi.com kérés → Request Headers → <code>Cookie</code> értékét
+            másold ide. A konténer ezzel a munkamenettel dolgozik tovább, CAPTCHA nélkül.
+          </p>
+          <div class="netmozi-cookie-row">
+            <textarea id="netmoziCookie" class="netmozi-cookie" rows="2" placeholder="ca=…; cb=…; c=…  (a böngésző Cookie fejléce)"></textarea>
+            <button type="button" class="btn-chip" id="netmoziCookieBtn" onclick="importNetMoziCookie()">Munkamenet mentése</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="narutoKunAuthSec" aria-labelledby="narutoKunAuthTitle">
+      <div class="sec-head">
+        <div class="sec-title">
+          <h2 id="narutoKunAuthTitle">Naruto-Kun belépés</h2>
+        </div>
+      </div>
+      <div class="tester-box">
+        <p class="netmozi-help">A Naruto-Kun videólinkjeihez add meg a saját Naruto-Kun-fiókodat. A megosztható addonlink a linkhez kötött fiók azonosítóját tartalmazza.</p>
+        <form id="narutoKunForm" class="search-bar" method="post">
+          <input type="text" id="narutoKunUser" class="text-input" placeholder="Naruto-Kun felhasználónév" aria-label="Naruto-Kun felhasználónév" autocomplete="username" required />
+          <input type="password" id="narutoKunPass" class="text-input" placeholder="Naruto-Kun jelszó" aria-label="Naruto-Kun jelszó" autocomplete="current-password" required />
+          <select id="narutoKunScope" class="select-input" aria-label="A Naruto-Kun fiók hatóköre">
+            <option value="link">Csak ehhez a linkhez</option>
+            <option value="shared">Minden linkhez (közös)</option>
+          </select>
+          <button type="submit" class="btn-action btn-copy" id="narutoKunLoginBtn">Belépés</button>
+          <button type="button" class="btn-chip" id="narutoKunLogoutBtn">Mentett belépés törlése</button>
+        </form>
+        <div class="netmozi-status" id="narutoKunStatus" role="status">Beállítás betöltése…</div>
+      </div>
+    </section>
+    <!-- 03: CATALOGS (2 INTERACTIVE DROPDOWNS) -->
+    <section class="sec" id="ch03">
+      <div class="sec-head">
+        <div class="sec-title">
+          <span class="ch-badge c-violet">03</span>
+          <h2>Filmes és sorozatkatalógusok</h2>
+        </div>
+      </div>
+
+      <!-- Dropdown 3: Film & Sorozat Katalógusok (11 Polc) -->
+      <div class="dropdown-wrap" id="vodCatalogsDropdownWrap">
+        <div class="dropdown-trigger">
+          <button type="button" class="dropdown-toggle-btn" id="vodCatalogsDropdownTrigger" aria-expanded="false" aria-controls="vodCatalogsDropdownPanel" onclick="toggleDropdown('vodCatalogs')">
+            <span class="dropdown-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+            </span>
+            <span class="dropdown-header-text">
+              <span class="dropdown-title-line">
+                <span class="dropdown-title">Film &amp; Sorozat Katalógusok</span>
+                <span class="dropdown-badge badge-vod-catalogs" id="vodCatalogsDropdownCount">11 / 11 aktív</span>
+              </span>
+              <span class="dropdown-preview" id="vodCatalogsDropdownPreview">Mind a 11 VOD katalógus aktív</span>
+            </span>
+            <span class="dropdown-chevron" aria-hidden="true">▼</span>
+          </button>
+          <div class="dropdown-actions">
+            <button type="button" class="btn-chip chip-mini" onclick="setVodCatalogPreset('all')">Mind be</button>
+            <button type="button" class="btn-chip chip-mini" onclick="setVodCatalogPreset('core')">Csak alap (6)</button>
+            <button type="button" class="btn-chip chip-mini" onclick="setVodCatalogPreset('none')">Mind ki</button>
+          </div>
+        </div>
+
+        <div class="dropdown-panel" id="vodCatalogsDropdownPanel">
+          <div class="dropdown-panel-inner">
+            <div class="clean-list" id="vodCatalogsGrid">
+              <label class="list-row" data-cat="classics">
+                <input type="checkbox" class="clean-cb" value="hu-mediaklikk-classics" checked onchange="onConfigChange()" />
+                <span class="row-idx">01</span>
+                <span class="row-name">MédiaKlikk Klasszikusok</span>
+                <span class="row-desc">30 MTVA archív mese és sorozat (Magyar népmesék, Süsü, Ho-ho-horgász)</span>
+                <span class="row-meta"><span class="tag tag-gold">MTVA Klasszikus</span></span>
+              </label>
+              <label class="list-row" data-cat="top">
+                <input type="checkbox" class="clean-cb" value="hu-trending-movies" checked onchange="onConfigChange()" />
+                <span class="row-idx">02</span>
+                <span class="row-name">Heti Trendi Filmek</span>
+                <span class="row-desc">Mafab.hu &amp; TMDB magyar heti filmes toplista</span>
+                <span class="row-meta"><span class="tag tag-ok">Heti toplista</span></span>
+              </label>
+              <label class="list-row" data-cat="top">
+                <input type="checkbox" class="clean-cb" value="hu-trending-series" checked onchange="onConfigChange()" />
+                <span class="row-idx">03</span>
+                <span class="row-name">Heti Trendi Sorozatok</span>
+                <span class="row-desc">Mafab.hu &amp; TMDB magyar heti sorozat toplista</span>
+                <span class="row-meta"><span class="tag tag-ok">Heti toplista</span></span>
+              </label>
+              <label class="list-row" data-cat="top">
+                <input type="checkbox" class="clean-cb" value="hu-cinema-movies" checked onchange="onConfigChange()" />
+                <span class="row-idx">04</span>
+                <span class="row-name">Friss Mozifilmek</span>
+                <span class="row-desc">Már elérhető szinkronos mozis sikerfilmek</span>
+                <span class="row-meta"><span class="tag tag-ok">Mozisikerek</span></span>
+              </label>
+              <label class="list-row" data-cat="classics">
+                <input type="checkbox" class="clean-cb" value="hu-hungarian-movies" checked onchange="onConfigChange()" />
+                <span class="row-idx">05</span>
+                <span class="row-name">Magyar Filmek</span>
+                <span class="row-desc">Legjobb hazai gyártású magyar filmek és klasszikusok</span>
+                <span class="row-meta"><span class="tag tag-gold">Magyar Mozi</span></span>
+              </label>
+              <label class="list-row" data-cat="classics">
+                <input type="checkbox" class="clean-cb" value="hu-hungarian-series" checked onchange="onConfigChange()" />
+                <span class="row-idx">06</span>
+                <span class="row-name">Magyar Sorozatok</span>
+                <span class="row-desc">Hazai sorozatok és MTVA klasszikusok</span>
+                <span class="row-meta"><span class="tag tag-gold">Magyar Sorozat</span></span>
+              </label>
+              <label class="list-row" data-cat="stream">
+                <input type="checkbox" class="clean-cb" value="hu-stream-netflix" checked onchange="onConfigChange()" />
+                <span class="row-idx">07</span>
+                <span class="row-name">Netflix HU</span>
+                <span class="row-desc">Netflix magyarországi szinkronos kínálat</span>
+                <span class="row-meta"><span class="tag tag-stream s-netflix">Netflix</span></span>
+              </label>
+              <label class="list-row" data-cat="stream">
+                <input type="checkbox" class="clean-cb" value="hu-stream-max" checked onchange="onConfigChange()" />
+                <span class="row-idx">08</span>
+                <span class="row-name">Max / HBO</span>
+                <span class="row-desc">Max Magyarország toplista</span>
+                <span class="row-meta"><span class="tag tag-stream s-max">Max</span></span>
+              </label>
+              <label class="list-row" data-cat="stream">
+                <input type="checkbox" class="clean-cb" value="hu-stream-disney" checked onchange="onConfigChange()" />
+                <span class="row-idx">09</span>
+                <span class="row-name">Disney+ HU</span>
+                <span class="row-desc">Disney, Marvel, Star Wars magyar szinkronnal</span>
+                <span class="row-meta"><span class="tag tag-stream s-disney">Disney+</span></span>
+              </label>
+              <label class="list-row" data-cat="stream">
+                <input type="checkbox" class="clean-cb" value="hu-stream-skyshowtime" checked onchange="onConfigChange()" />
+                <span class="row-idx">10</span>
+                <span class="row-name">SkyShowtime</span>
+                <span class="row-desc">Universal &amp; Paramount sikerfilmek magyarul</span>
+                <span class="row-meta"><span class="tag tag-stream s-skyshowtime">SkyShowtime</span></span>
+              </label>
+              <label class="list-row" data-cat="stream">
+                <input type="checkbox" class="clean-cb" value="hu-stream-prime" checked onchange="onConfigChange()" />
+                <span class="row-idx">11</span>
+                <span class="row-name">Prime Video</span>
+                <span class="row-desc">Amazon Prime Video magyarországi kínálat</span>
+                <span class="row-meta"><span class="tag tag-stream s-prime">Prime</span></span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 04: STREAM TESTER -->
+    <section class="sec" id="ch04">
+      <div class="sec-head">
+        <div class="sec-title">
+          <span class="ch-badge c-amber">04</span>
+          <h2>Stream Kereső &amp; Tesztelő</h2>
+        </div>
+      </div>
+
+      <div class="tester-box">
+        <div class="search-bar">
+          <select id="mediaType" class="select-input" onchange="onMediaTypeChange()">
+            <option value="movie">Film</option>
+            <option value="series">Sorozat (Évad / Epizód)</option>
+          </select>
+          <input type="text" id="searchInput" class="text-input" value="Egri csillagok" placeholder="Cím (pl. Egri csillagok, Macskafogó, Dűne)..." onkeydown="if(event.key==='Enter') testStreams()" />
+          <button type="button" class="btn-action btn-copy" style="border-radius:5px" onclick="testStreams()">Keresés →</button>
+        </div>
+
+        <div class="preset-line">
+          <span>Gyors próba:</span>
+          <button type="button" class="preset-link" onclick="runPreset('movie', 'Macskafogó')">Macskafogó</button>
+          <button type="button" class="preset-link" onclick="runPreset('series', 'Magyar népmesék')">Magyar népmesék</button>
+          <button type="button" class="preset-link" onclick="runPreset('series', 'Trónok harca')">Trónok harca</button>
+        </div>
+
+        <div id="seriesSelectorBar" class="series-bar" style="display:none;">
+          <div class="series-bar-header">
+            <div class="series-badge" id="seriesBadge">
+              <span class="series-ico">📺</span>
+              <span id="seriesTitleLabel">Sorozat epizód választó</span>
+            </div>
+            <div class="series-ep-nav">
+              <button class="btn-step" id="prevEpBtn" onclick="stepEpisode(-1)" title="Előző rész">◀ Előző</button>
+              <button class="btn-step" id="nextEpBtn" onclick="stepEpisode(1)" title="Következő rész">Következő ▶</button>
+            </div>
+          </div>
+          <div class="series-bar-controls">
+            <div class="control-group">
+              <label class="control-label" for="seasonSelect">ÉVAD</label>
+              <select id="seasonSelect" class="select-input select-season" onchange="onSeasonChanged()">
+                <option value="1">1. évad</option>
+              </select>
+            </div>
+            <div class="control-group control-group-ep">
+              <label class="control-label" for="episodeSelect">EPIZÓD</label>
+              <select id="episodeSelect" class="select-input select-episode" onchange="onEpisodeChanged()">
+                <option value="1">1. rész</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="matchedBanner" class="matched-banner"></div>
+
+        <div class="filter-bar" id="liveResTabs">
+          <span>Szűrés:</span>
+          <button class="btn-chip active" data-res="all" onclick="setActiveResTab('all')">Összes</button>
+          <button class="btn-chip" data-res="1080p" onclick="setActiveResTab('1080p')">1080p FHD</button>
+          <button class="btn-chip" data-res="720p" onclick="setActiveResTab('720p')">720p HD</button>
+          <button class="btn-chip" data-res="480p" onclick="setActiveResTab('480p')">480p SD</button>
+          <button class="btn-chip" data-res="360p" onclick="setActiveResTab('360p')">360p</button>
+        </div>
+
+        <div class="results-list" id="testOutput">
+          <div class="results-empty">Kattints a "Keresés →" gombra vagy válassz a gyors tesztek közül.</div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Online Magyar · Self-Host &amp; Saját Vercel kiadás (nem hosztol médiafájlokat).</span>
+      <span><a href="https://github.com/Bukule/online-magyar-2.0" target="_blank" rel="noopener">GitHub</a></span>
+    </footer>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const privateMatch = window.location.pathname.match(/^(\/p\/[^/]+)/);
+    const privatePrefix = privateMatch ? privateMatch[1] : '';
+    const origin = window.location.origin + privatePrefix;
+
+    const ALL_VOD_SOURCE_IDS = [
+      'mediaklikk','videa','indavideo','hdmozi','filmvilag2','jobbmintatv',
+      'netmozi','filmezek','dmdamedia','mesefilm','videakid','sorozatoknet','narutokun'
+    ];
+    const ALL_SOURCE_IDS = ALL_VOD_SOURCE_IDS;
+    const ALL_RES_IDS = ['1080p', '720p', '480p', '360p'];
+
+    const ALL_VOD_CATALOG_IDS = [
+      'hu-mediaklikk-classics','hu-trending-movies',
+      'hu-trending-series','hu-cinema-movies','hu-hungarian-movies','hu-hungarian-series',
+      'hu-stream-netflix','hu-stream-max','hu-stream-disney','hu-stream-skyshowtime','hu-stream-prime'
+    ];
+    const CORE_VOD_CATALOG_IDS = [
+      'hu-mediaklikk-classics','hu-trending-movies',
+      'hu-trending-series','hu-cinema-movies','hu-hungarian-movies','hu-hungarian-series'
+    ];
+
+    const DEFAULT_CATALOG_IDS = ALL_VOD_CATALOG_IDS;
+
+    let lastFetchedStreams = [];
+    let activeResTab = 'all';
+    let currentConfigSlug = '';
+    let currentNetmoziAccountId = '';
+    let currentNarutoKunAccountId = '';
+    let migrationNoticeActive = false;
+    let migrationTargetOrigin = '';
+
+    function getMigrationUrls() {
+      const targetOrigin = (migrationTargetOrigin || '').replace(/\/+$/, '');
+      const prefix = currentConfigSlug ? `/${currentConfigSlug}` : '';
+      return {
+        configureUrl: targetOrigin ? `${targetOrigin}${prefix}/configure` : `${origin}${prefix}/configure`,
+        manifestUrl: targetOrigin ? `${targetOrigin}${prefix}/manifest.json` : `${origin}${prefix}/manifest.json`,
+        qrPageUrl: `${origin}/uj-link.html${currentConfigSlug ? `?c=${encodeURIComponent(currentConfigSlug)}` : ''}`
+      };
+    }
+
+    function updateMigrationBannerUi() {
+      const bannerEl = document.getElementById('vercelMigrationBanner');
+      if (!bannerEl) return;
+      if (!migrationNoticeActive) {
+        bannerEl.style.display = 'none';
+        return;
+      }
+      bannerEl.style.display = 'block';
+      const { manifestUrl, qrPageUrl } = getMigrationUrls();
+      const urlBox = document.getElementById('migrationManifestUrl');
+      const stremioBtn = document.getElementById('migrationStremioBtn');
+      const openBtn = document.getElementById('migrationOpenBtn');
+
+      if (urlBox) urlBox.textContent = manifestUrl;
+      if (stremioBtn) stremioBtn.href = manifestUrl.replace(/^https?:\/\//i, 'stremio://');
+      if (openBtn) openBtn.href = qrPageUrl;
+    }
+
+    async function copyMigrationManifest() {
+      const { manifestUrl } = getMigrationUrls();
+      const ok = await copyTextToClipboard(manifestUrl);
+      showToast(ok
+        ? '🟨 <strong>Új Render Manifest link kimásolva!</strong><br>Illeszd be Nuvio vagy Stremio Addonok közé.'
+        : '⚠️ Másold ki a sárga keretből az új Manifest linket!', 3800);
+    }
+
+    async function installMigrationNuvio() {
+      const { manifestUrl } = getMigrationUrls();
+      const ok = await copyTextToClipboard(manifestUrl);
+      showToast(ok
+        ? '⚡ <strong>Új Render link másolva Nuvio-hoz!</strong><br>Nuvio → <b>Addons</b> → <b>+ Add Addon</b> → Illeszd be az új címet.'
+        : '⚡ Másold ki az új linket a sárga dobozból, majd Nuvio → Addons!', 4800);
+    }
+
+    function showToast(html, duration = 3000) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.innerHTML = html;
+      toast.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, duration);
+    }
+
+    async function copyTextToClipboard(text) {
+      if (!text || text === 'Betöltés...') return false;
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (_) {}
+      }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        ta.style.top = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return Boolean(ok);
+      } catch (_) {
+        return false;
+      }
+    }
+
+    async function copyManifest() {
+      const urlEl = document.getElementById('manifestUrl');
+      const copyBtn = document.getElementById('copyBtn');
+      const url = urlEl ? urlEl.textContent.trim() : `${origin}/manifest.json`;
+      const ok = await copyTextToClipboard(url);
+      if (copyBtn) {
+        if (!copyBtn.dataset.origHtml) copyBtn.dataset.origHtml = copyBtn.innerHTML;
+        copyBtn.innerHTML = ok ? '<span class="btn-ico">✓</span> Kimásolva!' : '<span class="btn-ico">📋</span> Kijelölve';
+        clearTimeout(window._copyBtnTimer);
+        window._copyBtnTimer = setTimeout(() => {
+          copyBtn.innerHTML = copyBtn.dataset.origHtml;
+        }, 2000);
+      }
+      showToast(
+        ok
+          ? '✅ <strong>Manifest link kimásolva!</strong><br>Illeszd be Nuvio vagy Stremio Addonok közé.'
+          : '⚠️ Automatikus másolás sikertelen — jelöld ki és másold ki a fenti linket!',
+        3800
+      );
+    }
+
+    async function installNuvio() {
+      const urlEl = document.getElementById('manifestUrl');
+      const url = urlEl ? urlEl.textContent.trim() : `${origin}/manifest.json`;
+      const ok = await copyTextToClipboard(url);
+      showToast(
+        ok
+          ? '⚡ <strong>Manifest link másolva Nuvio-hoz!</strong><br>Nuvio app → <b>Addons</b> → <b>+ Add Addon</b> → Illeszd be a linket.'
+          : '⚡ <strong>Nuvio telepítés:</strong><br>Másold ki a fenti Manifest linket, majd Nuvio → Addons → Illeszd be!',
+        4800
+      );
+    }
+
+    function getSubtitlesEnabled() {
+      const cb = document.getElementById('subtitlesToggle');
+      return cb ? Boolean(cb.checked) : true;
+    }
+
+    function updateSubtitleToggleUi(enabled) {
+      const card = document.getElementById('subtitleToggleCard');
+      const badge = document.getElementById('subtitlesStateBadge');
+      if (card) card.classList.toggle('is-off', !enabled);
+      if (badge) badge.textContent = enabled ? 'BEKAPCSOLVA' : 'KIKAPCSOLVA';
+    }
+
+    function getSelectedVodSources() {
+      return [...document.querySelectorAll('#sourcesGrid input[type="checkbox"]:checked')].map(cb => cb.value);
+    }
+
+    function getSelectedSources() {
+      return getSelectedVodSources();
+    }
+    function getSelectedResolutions() {
+      return [...document.querySelectorAll('#resolutionsGrid input[type="checkbox"]:checked')].map(cb => cb.value);
+    }
+
+    function getSelectedVodCatalogs() {
+      return [...document.querySelectorAll('#vodCatalogsGrid input[type="checkbox"]:checked')].map(cb => cb.value);
+    }
+
+    function getSelectedCatalogs() {
+      return getSelectedVodCatalogs();
+    }
+    function getStreamLimit() {
+      const active = document.querySelector('#streamLimitBar .limit-chip.active');
+      const value = active ? parseInt(active.dataset.limit, 10) : 0;
+      return Number.isFinite(value) && value > 0 ? value : 0;
+    }
+
+    function setStreamLimit(limit) {
+      const normalized = Number.isFinite(Number(limit)) && Number(limit) > 0 ? Number(limit) : 0;
+      document.querySelectorAll('#streamLimitBar .limit-chip').forEach(chip => {
+        chip.classList.toggle('active', (parseInt(chip.dataset.limit, 10) || 0) === normalized);
+      });
+      onConfigChange();
+    }
+
+    function onConfigChange() {
+      updateManifestUrl();
+      if (lastFetchedStreams.length > 0) {
+        renderStreams();
+      }
+    }
+
+    function updateManifestUrl() {
+      const selectedVodSources = getSelectedVodSources();
+      const selectedSources = getSelectedSources();
+      const selectedRes = getSelectedResolutions();
+      const selectedVodCats = getSelectedVodCatalogs();
+      const selectedCats = getSelectedCatalogs();
+      const subtitlesEnabled = getSubtitlesEnabled();
+      const streamLimit = getStreamLimit();
+      updateSubtitleToggleUi(subtitlesEnabled);
+
+      // Top summary badge
+      const summaryEl = document.getElementById('activeSummaryBadge');
+      if (summaryEl) {
+        summaryEl.textContent = `${selectedSources.length} forrás · ${selectedCats.length} katalógus · ${selectedRes.length} felbontás · ${streamLimit > 0 ? streamLimit + ' találat' : 'minden találat'} · HU felirat ${subtitlesEnabled ? 'BE' : 'KI'}`;
+      }
+
+      // 1. VOD Sources Dropdown badge & preview
+      const sourcesCountEl = document.getElementById('sourcesDropdownCount');
+      const sourcesPreviewEl = document.getElementById('sourcesDropdownPreview');
+      if (sourcesCountEl) {
+        sourcesCountEl.textContent = `${selectedVodSources.length} / ${ALL_VOD_SOURCE_IDS.length} aktív`;
+      }
+      if (sourcesPreviewEl) {
+        if (selectedVodSources.length === ALL_VOD_SOURCE_IDS.length) {
+          sourcesPreviewEl.textContent = 'Minden VOD forrás aktív (13/13)';
+        } else if (selectedVodSources.length === 0) {
+          sourcesPreviewEl.textContent = 'Nincs VOD forrás kiválasztva';
+        } else {
+          const nameMap = {
+            'mediaklikk': 'MédiaKlikk', 'jobbmintatv': 'JobbMintATv', 'filmezek': 'Filmezek',
+            'videa': 'Videa', 'indavideo': 'Indavideo', 'filmvilag2': 'Filmvilág2',
+            'mesefilm': 'MeseKincstár', 'videakid': 'Videakid', 'netmozi': 'NetMozi',
+            'sorozatoknet': 'Sorozatok.net', 'narutokun': 'Naruto-Kun', 'hdmozi': 'HDMozi',
+            'dmdamedia': 'DMDamedia'
+          };
+          const names = selectedVodSources.map(s => nameMap[s] || s);
+          sourcesPreviewEl.textContent = names.length <= 3 ? names.join(', ') : `${names.slice(0, 3).join(', ')} +${names.length - 3}`;
+        }
+      }
+
+      // 3. VOD Catalogs Dropdown badge & preview
+      const vodCatsCountEl = document.getElementById('vodCatalogsDropdownCount');
+      const vodCatsPreviewEl = document.getElementById('vodCatalogsDropdownPreview');
+      if (vodCatsCountEl) {
+        vodCatsCountEl.textContent = `${selectedVodCats.length} / ${ALL_VOD_CATALOG_IDS.length} aktív`;
+      }
+      if (vodCatsPreviewEl) {
+        if (selectedVodCats.length === ALL_VOD_CATALOG_IDS.length) {
+          vodCatsPreviewEl.textContent = 'Mind a 11 VOD katalógus aktív';
+        } else if (selectedVodCats.length === 0) {
+          vodCatsPreviewEl.textContent = 'Nincs VOD katalógus kiválasztva';
+        } else {
+          const catNameMap = {
+            'hu-mediaklikk-classics': 'MédiaKlikk', 'hu-trending-movies': 'Heti Filmek',
+            'hu-trending-series': 'Heti Sorozatok', 'hu-cinema-movies': 'Friss Mozifilmek',
+            'hu-hungarian-movies': 'Magyar Filmek', 'hu-hungarian-series': 'Magyar Sorozatok',
+            'hu-stream-netflix': 'Netflix', 'hu-stream-max': 'Max', 'hu-stream-disney': 'Disney+',
+            'hu-stream-skyshowtime': 'SkyShowtime', 'hu-stream-prime': 'Prime'
+          };
+          const names = selectedVodCats.map(c => catNameMap[c] || c);
+          vodCatsPreviewEl.textContent = names.length <= 3 ? names.join(', ') : `${names.slice(0, 3).join(', ')} +${names.length - 3}`;
+        }
+      }
+
+      // Manifest URL assembly
+      let manifestUrl = `${origin}/manifest.json`;
+      const cfgObj = {};
+      if (selectedSources.length > 0 && selectedSources.length < ALL_SOURCE_IDS.length) {
+        cfgObj.sources = selectedSources;
+      }
+      if (selectedRes.length > 0 && selectedRes.length < ALL_RES_IDS.length) {
+        cfgObj.qualities = selectedRes;
+      }
+      const isDefaultCats = selectedCats.length === DEFAULT_CATALOG_IDS.length && DEFAULT_CATALOG_IDS.every(c => selectedCats.includes(c));
+      if (!isDefaultCats && selectedCats.length > 0) {
+        cfgObj.catalogs = selectedCats;
+      }
+      if (!subtitlesEnabled) {
+        cfgObj.subtitles = false;
+      }
+      if (streamLimit > 0) {
+        cfgObj.maxStreams = streamLimit;
+      }
+      if (currentNetmoziAccountId) {
+        cfgObj.nm = currentNetmoziAccountId;
+      }
+
+      if (currentNarutoKunAccountId) cfgObj.nk = currentNarutoKunAccountId;
+
+      currentConfigSlug = '';
+      if (Object.keys(cfgObj).length > 0) {
+        const b64 = btoa(JSON.stringify(cfgObj)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        currentConfigSlug = b64;
+        manifestUrl = `${origin}/${b64}/manifest.json`;
+      }
+
+      const urlEl = document.getElementById('manifestUrl');
+      const prevUrl = urlEl.textContent;
+      urlEl.textContent = manifestUrl;
+      if (prevUrl && prevUrl !== 'Betöltés...' && prevUrl !== manifestUrl) {
+        urlEl.classList.remove('url-flash');
+        void urlEl.offsetWidth;
+        urlEl.classList.add('url-flash');
+      }
+      document.getElementById('stremioInstallBtn').href = manifestUrl.replace(/^https?:\/\//, 'stremio://');
+      updateMigrationBannerUi();
+    }
+
+    function setResolutions(resList) {
+      const set = new Set(resList);
+      document.querySelectorAll('#resolutionsGrid input[type="checkbox"]').forEach(cb => {
+        cb.checked = set.has(cb.value);
+      });
+      onConfigChange();
+    }
+
+    function toggleAllVodSources(state) {
+      document.querySelectorAll('#sourcesGrid input[type="checkbox"]').forEach(cb => {
+        cb.checked = state;
+      });
+      onConfigChange();
+    }
+
+    function setVodCatalogPreset(mode) {
+      const set = new Set(mode === 'core' ? CORE_VOD_CATALOG_IDS : ALL_VOD_CATALOG_IDS);
+      document.querySelectorAll('#vodCatalogsGrid input[type="checkbox"]').forEach(cb => {
+        cb.checked = mode === 'all' ? true : (mode === 'none' ? false : set.has(cb.value));
+      });
+      onConfigChange();
+    }
+
+    function toggleDropdown(type) {
+      const map = {
+        'sources': { wrap: 'sourcesDropdownWrap', trigger: 'sourcesDropdownTrigger' },
+        'vodCatalogs': { wrap: 'vodCatalogsDropdownWrap', trigger: 'vodCatalogsDropdownTrigger' },
+      };
+      const item = map[type];
+      if (!item) return;
+      const wrap = document.getElementById(item.wrap);
+      const trigger = document.getElementById(item.trigger);
+      if (!wrap) return;
+      const isOpen = wrap.classList.toggle('is-open');
+      if (trigger) {
+        trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      }
+    }
+
+    function openDropdown(type) {
+      const map = {
+        'sources': { wrap: 'sourcesDropdownWrap', trigger: 'sourcesDropdownTrigger' },
+        'vodCatalogs': { wrap: 'vodCatalogsDropdownWrap', trigger: 'vodCatalogsDropdownTrigger' },
+      };
+      const item = map[type];
+      if (!item) return;
+      const wrap = document.getElementById(item.wrap);
+      const trigger = document.getElementById(item.trigger);
+      if (!wrap) return;
+      wrap.classList.add('is-open');
+      if (trigger) {
+        trigger.setAttribute('aria-expanded', 'true');
+      }
+    }
+
+    function isNoticeStream(s) {
+      return Boolean(s && s.externalUrl && !s.url);
+    }
+
+    function getStreamBucket(s) {
+      if (isNoticeStream(s)) return 'notice';
+      const h = s.height || 0;
+      const q = String(s.quality || '').toLowerCase();
+      const name = String(s.name || '');
+      if (h >= 1080 || q === '1080p' || name.includes('1080')) return '1080p';
+      if (h >= 720 || q === '720p' || name.includes('720')) return '720p';
+      if (h >= 480 || q === '480p' || name.includes('480')) return '480p';
+      return '360p';
+    }
+
+    function setActiveResTab(res) {
+      activeResTab = res;
+      document.querySelectorAll('#liveResTabs button').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-res') === res);
+      });
+      renderStreams();
+    }
+
+    function updateTabCounts(streams) {
+      const counts = { all: 0, '1080p': 0, '720p': 0, '480p': 0, '360p': 0 };
+      streams.forEach(s => {
+        const b = getStreamBucket(s);
+        if (b === 'notice') return;
+        counts.all++;
+        counts[b] = (counts[b] || 0) + 1;
+      });
+      const labels = {
+        all: `Összes (${counts.all})`,
+        '1080p': `1080p FHD (${counts['1080p']})`,
+        '720p': `720p HD (${counts['720p']})`,
+        '480p': `480p SD (${counts['480p']})`,
+        '360p': `360p (${counts['360p']})`
+      };
+      document.querySelectorAll('#liveResTabs button').forEach(btn => {
+        const r = btn.getAttribute('data-res');
+        if (labels[r]) btn.textContent = labels[r];
+      });
+    }
+
+    function renderStreams() {
+      const out = document.getElementById('testOutput');
+      const selectedResSet = new Set(getSelectedResolutions());
+
+      const allowedByCheckbox = lastFetchedStreams.filter(s => isNoticeStream(s) || selectedResSet.has(getStreamBucket(s)));
+      updateTabCounts(allowedByCheckbox);
+
+      const filtered = activeResTab === 'all'
+        ? allowedByCheckbox
+        : allowedByCheckbox.filter(s => isNoticeStream(s) || getStreamBucket(s) === activeResTab);
+
+      if (filtered.length === 0) {
+        out.innerHTML = '<div class="results-empty">Nincs találat a kiválasztott felbontás-szűrővel.</div>';
+        return;
+      }
+
+      let mediaIdx = 0;
+      out.innerHTML = filtered.map((s, idx) => {
+        const notice = isNoticeStream(s);
+        const bucket = getStreamBucket(s);
+        const badgeClass = notice ? 'qinfo' : (bucket === '1080p' ? 'q1080' : bucket === '720p' ? 'q720' : bucket === '480p' ? 'q480' : 'q360');
+        const num = notice ? '!' : String(++mediaIdx).padStart(2, '0');
+        const delayMs = Math.min(idx * 35, 350);
+        const badgeLabel = notice ? 'INFÓ' : (s.quality || (s.height ? s.height + 'p' : bucket));
+        const btnLabel = notice ? 'QR / Új link →' : 'Megnyitás →';
+        return `
+          <div class="stream-row${notice ? ' is-notice' : ''}" style="animation-delay: ${delayMs}ms">
+            <div class="stream-main">
+              <div class="stream-title-line">
+                <span class="stream-idx">${num}</span>
+                <span>${(s.name || '').replace(/\n/g, ' — ')}</span>
+                <span class="q-tag ${badgeClass}">${badgeLabel}</span>
+              </div>
+              <div class="stream-sub-line">${(s.title || '').replace(/\n/g, ' · ')}</div>
+            </div>
+            <a class="btn-chip" style="text-decoration:none" href="${s.playerUrl || s.externalUrl || s.url}" target="_blank" rel="noopener">${btnLabel}</a>
+          </div>
+        `;
+      }).join('');
+    }
+
+    let currentSeriesData = null;
+    let currentSelectedSeason = 1;
+    let currentSelectedEpisode = 1;
+    let lastTestedSeriesQuery = '';
+
+    function onMediaTypeChange() {
+      const type = document.getElementById('mediaType').value;
+      const bar = document.getElementById('seriesSelectorBar');
+      if (type === 'series') {
+        if (bar) bar.style.display = 'flex';
+        const query = document.getElementById('searchInput').value.trim();
+        if (query && !currentSeriesData) {
+          testStreams();
+        }
+      } else {
+        if (bar) bar.style.display = 'none';
+      }
+    }
+
+    function populateSeriesSelector(seriesMeta, seasonToSelect = null, episodeToSelect = null) {
+      if (!seriesMeta || !seriesMeta.seasons || Object.keys(seriesMeta.seasons).length === 0) {
+        return;
+      }
+      currentSeriesData = seriesMeta;
+      const bar = document.getElementById('seriesSelectorBar');
+      if (bar) bar.style.display = 'flex';
+
+      const seasonKeys = Object.keys(seriesMeta.seasons).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+      const totalSeasons = seasonKeys.length;
+      let totalEpisodes = 0;
+      seasonKeys.forEach(k => {
+        totalEpisodes += (seriesMeta.seasons[k] || []).length;
+      });
+
+      const badgeTitle = document.getElementById('seriesTitleLabel');
+      if (badgeTitle) {
+        badgeTitle.textContent = `${seriesMeta.name || 'Sorozat'} · ${totalSeasons} évad · ${totalEpisodes} epizód`;
+      }
+
+      const sSelect = document.getElementById('seasonSelect');
+      const activeS = seasonToSelect != null ? String(seasonToSelect) : (sSelect.value || seasonKeys[0] || '1');
+      sSelect.innerHTML = seasonKeys.map(sNum => {
+        const epCount = (seriesMeta.seasons[sNum] || []).length;
+        return `<option value="${sNum}">${sNum}. évad (${epCount} rész)</option>`;
+      }).join('');
+
+      if (seasonKeys.includes(String(activeS))) {
+        sSelect.value = String(activeS);
+      } else {
+        sSelect.value = seasonKeys[0];
+      }
+      currentSelectedSeason = parseInt(sSelect.value, 10) || 1;
+
+      populateEpisodeDropdown(episodeToSelect);
+    }
+
+    function populateEpisodeDropdown(episodeToSelect = null) {
+      if (!currentSeriesData || !currentSeriesData.seasons) return;
+      const sNum = String(currentSelectedSeason);
+      const episodes = currentSeriesData.seasons[sNum] || [];
+      const epSelect = document.getElementById('episodeSelect');
+
+      if (episodes.length === 0) {
+        epSelect.innerHTML = '<option value="1">1. rész</option>';
+        currentSelectedEpisode = 1;
+        updateStepButtons();
+        return;
+      }
+
+      const activeEp = episodeToSelect != null ? parseInt(episodeToSelect, 10) : (parseInt(epSelect.value, 10) || episodes[0].episode || 1);
+
+      epSelect.innerHTML = episodes.map(ep => {
+        const epNum = ep.episode;
+        const epName = ep.name ? ` — ${ep.name}` : '';
+        return `<option value="${epNum}">${epNum}. rész${epName}</option>`;
+      }).join('');
+
+      const epExists = episodes.some(e => e.episode === activeEp);
+      if (epExists) {
+        epSelect.value = String(activeEp);
+        currentSelectedEpisode = activeEp;
+      } else {
+        epSelect.value = String(episodes[0].episode);
+        currentSelectedEpisode = episodes[0].episode;
+      }
+
+      updateStepButtons();
+    }
+
+    function updateStepButtons() {
+      if (!currentSeriesData || !currentSeriesData.seasons) return;
+      const sNum = String(currentSelectedSeason);
+      const eps = currentSeriesData.seasons[sNum] || [];
+      const currentIdx = eps.findIndex(e => e.episode === currentSelectedEpisode);
+
+      const prevBtn = document.getElementById('prevEpBtn');
+      const nextBtn = document.getElementById('nextEpBtn');
+
+      const seasonKeys = Object.keys(currentSeriesData.seasons).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+      const sIdx = seasonKeys.indexOf(sNum);
+
+      const hasPrev = currentIdx > 0 || sIdx > 0;
+      const hasNext = (currentIdx >= 0 && currentIdx < eps.length - 1) || sIdx < seasonKeys.length - 1;
+
+      if (prevBtn) prevBtn.disabled = !hasPrev;
+      if (nextBtn) nextBtn.disabled = !hasNext;
+    }
+
+    function onSeasonChanged() {
+      const sSelect = document.getElementById('seasonSelect');
+      currentSelectedSeason = parseInt(sSelect.value, 10) || 1;
+      populateEpisodeDropdown(1);
+      testStreams(true);
+    }
+
+    function onEpisodeChanged() {
+      const epSelect = document.getElementById('episodeSelect');
+      currentSelectedEpisode = parseInt(epSelect.value, 10) || 1;
+      updateStepButtons();
+      testStreams(true);
+    }
+
+    function stepEpisode(delta) {
+      if (!currentSeriesData || !currentSeriesData.seasons) return;
+      const seasonKeys = Object.keys(currentSeriesData.seasons).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+      let sNum = String(currentSelectedSeason);
+      let eps = currentSeriesData.seasons[sNum] || [];
+      let epIdx = eps.findIndex(e => e.episode === currentSelectedEpisode);
+      let sIdx = seasonKeys.indexOf(sNum);
+
+      let newEp = null;
+      let newSeason = null;
+
+      if (delta > 0) {
+        if (epIdx >= 0 && epIdx < eps.length - 1) {
+          newSeason = currentSelectedSeason;
+          newEp = eps[epIdx + 1].episode;
+        } else if (sIdx < seasonKeys.length - 1) {
+          newSeason = parseInt(seasonKeys[sIdx + 1], 10);
+          const nextEps = currentSeriesData.seasons[String(newSeason)] || [];
+          newEp = nextEps[0]?.episode || 1;
+        }
+      } else if (delta < 0) {
+        if (epIdx > 0) {
+          newSeason = currentSelectedSeason;
+          newEp = eps[epIdx - 1].episode;
+        } else if (sIdx > 0) {
+          newSeason = parseInt(seasonKeys[sIdx - 1], 10);
+          const prevEps = currentSeriesData.seasons[String(newSeason)] || [];
+          newEp = prevEps[prevEps.length - 1]?.episode || 1;
+        }
+      }
+
+      if (newSeason != null && newEp != null) {
+        currentSelectedSeason = newSeason;
+        currentSelectedEpisode = newEp;
+        const sSelect = document.getElementById('seasonSelect');
+        if (sSelect) sSelect.value = String(newSeason);
+        populateEpisodeDropdown(newEp);
+        testStreams(true);
+      }
+    }
+
+    function runPreset(type, query) {
+      document.getElementById('mediaType').value = type;
+      document.getElementById('searchInput').value = query;
+      onMediaTypeChange();
+      testStreams();
+    }
+
+    async function testStreams(isEpisodeChange = false) {
+      const type = document.getElementById('mediaType').value;
+      const query = document.getElementById('searchInput').value.trim();
+      const out = document.getElementById('testOutput');
+      const banner = document.getElementById('matchedBanner');
+      const sources = getSelectedSources().join(',');
+
+      if (type === 'movie') {
+        const bar = document.getElementById('seriesSelectorBar');
+        if (bar) bar.style.display = 'none';
+      }
+
+      if (!isEpisodeChange && query !== lastTestedSeriesQuery) {
+        lastTestedSeriesQuery = query;
+        currentSeriesData = null;
+        currentSelectedSeason = 1;
+        currentSelectedEpisode = 1;
+      }
+
+      banner.style.display = 'none';
+      out.innerHTML = '<div class="results-empty">Keresés folyamatban...</div>';
+
+      try {
+        let url = `${origin}/api/test?type=${encodeURIComponent(type)}&id=${encodeURIComponent(query)}&sources=${encodeURIComponent(sources)}`;
+        if (currentNarutoKunAccountId) url += '&nk=' + encodeURIComponent(currentNarutoKunAccountId);
+        if (type === 'series' || currentSeriesData) {
+          url += `&season=${encodeURIComponent(currentSelectedSeason)}&episode=${encodeURIComponent(currentSelectedEpisode)}`;
+        }
+        const pageParams = new URLSearchParams(window.location.search);
+        if (pageParams.get('previewMigration')) {
+          url += '&previewMigration=1';
+        }
+
+        const res = await fetch(url);
+        const data = await res.json();
+        lastFetchedStreams = data.streams || [];
+
+        if (data.seriesEpisodes && data.seriesEpisodes.seasons) {
+          populateSeriesSelector(data.seriesEpisodes, data.seriesEpisodes.currentSeason || currentSelectedSeason, data.seriesEpisodes.currentEpisode || currentSelectedEpisode);
+        }
+
+        if (data.metaInfo && (data.metaInfo.hungarianTitle || data.metaInfo.englishTitle)) {
+          const epLabel = (type === 'series' || data.seriesEpisodes) ? ` · ${currentSelectedSeason}. évad ${currentSelectedEpisode}. rész` : '';
+          banner.style.display = 'block';
+          banner.innerHTML = `[OK] Feloldott cím: <strong>${data.metaInfo.hungarianTitle || data.metaInfo.englishTitle}</strong>${epLabel} ${data.metaInfo.englishTitle && data.metaInfo.englishTitle !== data.metaInfo.hungarianTitle ? `(${data.metaInfo.englishTitle})` : ''} ${data.metaInfo.year ? `[${data.metaInfo.year}]` : ''} · ${lastFetchedStreams.length} találat`;
+        } else if (data.matchedItem) {
+          const epLabel = (type === 'series' || data.seriesEpisodes) ? ` · ${currentSelectedSeason}. évad ${currentSelectedEpisode}. rész` : '';
+          banner.style.display = 'block';
+          banner.innerHTML = `[OK] Katalógus találat: <strong>${data.matchedItem.name}</strong>${epLabel} ${data.matchedItem.year ? `[${data.matchedItem.year}]` : ''} · ${lastFetchedStreams.length} találat`;
+        }
+
+        if (lastFetchedStreams.length === 0) {
+          updateTabCounts([]);
+          out.innerHTML = '<div class="results-empty">Nem található közvetlen magyar stream ehhez a címhez és epizódhoz.</div>';
+          return;
+        }
+        renderStreams();
+      } catch (e) {
+        out.innerHTML = '<div class="results-empty">Hiba: ' + e.message + '</div>';
+      }
+    }
+
+    // ---------------------------------------------------------------------
+    // NetMozi belépés (a konténer config/netmozi.json fájljába mentve)
+    // ---------------------------------------------------------------------
+    function renderNetMoziStatus(status) {
+      const badge = document.getElementById('netmoziAuthBadge');
+      const line = document.getElementById('netmoziAuthStatus');
+
+      if (badge) {
+        if (status && status.loggedIn) {
+          badge.textContent = 'Bejelentkezve';
+          badge.className = 'tag tag-ok';
+        } else if (status && status.configured) {
+          badge.textContent = 'Belépés szükséges';
+          badge.className = 'tag tag-warn';
+        } else {
+          badge.textContent = 'Nincs fiók';
+          badge.className = 'tag';
+        }
+      }
+      if (!line) return;
+
+      let text = '';
+      let cls = 'netmozi-status';
+      if (!status) {
+        text = 'A NetMozi állapot nem kérdezhető le.';
+        cls += ' is-error';
+      } else if (status.loggedIn) {
+        const scopeLabel = status.scope === 'shared' ? 'minden linkhez (közös fiók)' : 'ehhez a linkhez';
+        text = `Bejelentkezve: ${status.user} · ${scopeLabel}${status.cookieMode ? ' · süti alapú' : ''}`;
+        cls += ' is-ok';
+      } else if (status.configured) {
+        text = `Fiók mentve (${status.user}), de a belépés nem aktív.` + (status.lastError ? ` ${status.lastError}` : '');
+        cls += ' is-error';
+      } else {
+        text = 'Ehhez a linkhez nincs NetMozi fiók beállítva – a NetMozi vendégként (CAPTCHA-val) működik.';
+      }
+      line.textContent = text;
+      line.className = cls;
+    }
+
+    async function loadNetMoziStatus() {
+      try {
+        const qs = currentNetmoziAccountId ? `?id=${encodeURIComponent(currentNetmoziAccountId)}` : '';
+        const res = await fetch(`${origin}/api/netmozi/status${qs}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        renderNetMoziStatus(await res.json());
+      } catch (_) {
+        renderNetMoziStatus(null);
+      }
+    }
+
+    async function saveNetMoziLogin() {
+      const userEl = document.getElementById('netmoziUser');
+      const passEl = document.getElementById('netmoziPass');
+      const scopeEl = document.getElementById('netmoziScope');
+      const btn = document.getElementById('netmoziLoginBtn');
+      const line = document.getElementById('netmoziAuthStatus');
+      if (!userEl || !passEl) return;
+
+      const user = userEl.value.trim();
+      const pass = passEl.value;
+      const scope = scopeEl && scopeEl.value === 'shared' ? 'shared' : 'link';
+      if (!user || !pass) {
+        if (line) {
+          line.textContent = 'Add meg a NetMozi felhasználónevet és a jelszót is.';
+          line.className = 'netmozi-status is-error';
+        }
+        return;
+      }
+
+      if (btn) btn.disabled = true;
+      if (line) {
+        line.textContent = 'Belépés folyamatban…';
+        line.className = 'netmozi-status';
+      }
+      try {
+        const res = await fetch(`${origin}/api/netmozi/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            user,
+            pass,
+            scope,
+            id: scope === 'link' ? (currentNetmoziAccountId || undefined) : undefined
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          renderNetMoziStatus(data && data.configured ? data : { configured: false });
+          if (line) {
+            line.textContent = data.error || 'A NetMozi belépés nem sikerült.';
+            line.className = 'netmozi-status is-error';
+          }
+          return;
+        }
+        passEl.value = '';
+        if (data.scope === 'link' && data.id) {
+          currentNetmoziAccountId = data.id;
+          updateManifestUrl();
+          showToast('🔐 <strong>NetMozi belépés mentve ehhez a linkhez.</strong><br>Az alábbi manifest link már ezzel a fiókkal működik.', 4200);
+        } else {
+          // Közös fiók: a link nem tartalmaz fiók-azonosítót, mindenki ezt kapja.
+          if (currentNetmoziAccountId) {
+            currentNetmoziAccountId = '';
+            updateManifestUrl();
+          }
+          showToast('🔐 <strong>NetMozi belépés mentve minden linkhez.</strong><br>A megosztott manifest link mostantól mindenkinél ezzel a fiókkal működik.', 4600);
+        }
+        renderNetMoziStatus(data);
+      } catch (e) {
+        if (line) {
+          line.textContent = 'Hiba a belépés közben: ' + e.message;
+          line.className = 'netmozi-status is-error';
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function importNetMoziCookie() {
+      const ta = document.getElementById('netmoziCookie');
+      const scopeEl = document.getElementById('netmoziScope');
+      const btn = document.getElementById('netmoziCookieBtn');
+      const line = document.getElementById('netmoziAuthStatus');
+      const cookie = ta ? ta.value.trim() : '';
+      const scope = scopeEl && scopeEl.value === 'shared' ? 'shared' : 'link';
+
+      if (!cookie) {
+        if (line) {
+          line.textContent = 'Másold be a böngészőből a Cookie fejléc értékét.';
+          line.className = 'netmozi-status is-error';
+        }
+        return;
+      }
+
+      if (btn) btn.disabled = true;
+      if (line) {
+        line.textContent = 'A munkamenet ellenőrzése folyamatban…';
+        line.className = 'netmozi-status';
+      }
+      try {
+        const res = await fetch(`${origin}/api/netmozi/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            cookie,
+            scope,
+            id: scope === 'link' ? (currentNetmoziAccountId || undefined) : undefined
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (data && data.configured) renderNetMoziStatus(data);
+          if (line) {
+            line.textContent = data.error || 'A munkamenet átvétele nem sikerült.';
+            line.className = 'netmozi-status is-error';
+          }
+          return;
+        }
+        if (ta) ta.value = '';
+        if (data.scope === 'link' && data.id) {
+          currentNetmoziAccountId = data.id;
+          updateManifestUrl();
+        } else if (currentNetmoziAccountId) {
+          currentNetmoziAccountId = '';
+          updateManifestUrl();
+        }
+        renderNetMoziStatus(data);
+        showToast(
+          '🍪 <strong>NetMozi munkamenet átvéve.</strong><br>' +
+          (data.scope === 'shared'
+            ? 'Minden manifest link ezzel a fiókkal működik.'
+            : 'A manifest link már ezzel a fiókkal működik.'),
+          4400
+        );
+      } catch (e) {
+        if (line) {
+          line.textContent = 'Hiba a munkamenet átvétele közben: ' + e.message;
+          line.className = 'netmozi-status is-error';
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function clearNetMoziLogin() {
+      const scopeEl = document.getElementById('netmoziScope');
+      const line = document.getElementById('netmoziAuthStatus');
+      const scope = scopeEl && scopeEl.value === 'shared' ? 'shared' : 'link';
+
+      if (scope === 'link' && !currentNetmoziAccountId) {
+        if (line) {
+          line.textContent = 'Ehhez a linkhez nincs törölhető NetMozi fiók.';
+          line.className = 'netmozi-status';
+        }
+        return;
+      }
+
+      const targetLabel = scope === 'shared'
+        ? 'a közös (minden linkhez érvényes) NetMozi fiókot'
+        : 'a linkhez tartozó NetMozi fiókot';
+      if (typeof window.confirm === 'function' && !window.confirm(`Biztosan törlöd ${targetLabel}?`)) {
+        return;
+      }
+
+      try {
+        const body = scope === 'shared'
+          ? { scope: 'shared' }
+          : { scope: 'link', id: currentNetmoziAccountId };
+        const res = await fetch(`${origin}/api/netmozi/logout`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (line) {
+            line.textContent = data.error || 'A fiók törlése nem sikerült.';
+            line.className = 'netmozi-status is-error';
+          }
+          return;
+        }
+        if (scope === 'link') {
+          currentNetmoziAccountId = '';
+          updateManifestUrl();
+        }
+        renderNetMoziStatus(data);
+        showToast('🗑️ NetMozi fiók törölve' + (scope === 'shared' ? ' (közös)' : ' (link)') + '.', 3000);
+      } catch (e) {
+        if (line) {
+          line.textContent = 'Hiba a törlés közben: ' + e.message;
+          line.className = 'netmozi-status is-error';
+        }
+      }
+    }
+
+    function hydrateConfigFromUrl() {
+      try {
+        let cfg = null;
+        const cleanPathname = privatePrefix && window.location.pathname.startsWith(privatePrefix)
+          ? (window.location.pathname.slice(privatePrefix.length) || '/')
+          : window.location.pathname;
+        const pathMatch = cleanPathname.match(/^\/([^/]+)\/configure\/?$/);
+        if (pathMatch && pathMatch[1]) {
+          const rawB64 = decodeURIComponent(pathMatch[1]).replace(/-/g, '+').replace(/_/g, '/');
+          const padded = rawB64 + '='.repeat((4 - (rawB64.length % 4)) % 4);
+          const decoded = atob(padded);
+          if (decoded.startsWith('{') && decoded.endsWith('}')) {
+            cfg = JSON.parse(decoded);
+          }
+        }
+        const params = new URLSearchParams(window.location.search);
+        if (params.has('subtitles') || params.has('subs') || params.has('noSubs')) {
+          cfg = cfg || {};
+          if (params.has('subtitles')) cfg.subtitles = !['0', 'false', 'off', 'no'].includes(String(params.get('subtitles')).toLowerCase());
+          else if (params.has('subs')) cfg.subtitles = !['0', 'false', 'off', 'no'].includes(String(params.get('subs')).toLowerCase());
+          else cfg.subtitles = ['0', 'false', 'off', 'no'].includes(String(params.get('noSubs')).toLowerCase());
+        }
+        if (!cfg) return;
+
+        if (typeof cfg.nm === 'string' && /^[A-Za-z0-9_-]{4,64}$/.test(cfg.nm)) {
+          currentNetmoziAccountId = cfg.nm;
+          const scopeEl = document.getElementById('netmoziScope');
+          if (scopeEl) scopeEl.value = 'link';
+        }
+
+        if (typeof cfg.nk === 'string' && /^[A-Za-z0-9_-]{4,64}$/.test(cfg.nk)) {
+          currentNarutoKunAccountId = cfg.nk;
+          document.getElementById('narutoKunScope').value = 'link';
+        }
+
+        if (Array.isArray(cfg.sources) && cfg.sources.length > 0) {
+          const set = new Set(cfg.sources.map(s => String(s).toLowerCase()));
+          document.querySelectorAll('#sourcesGrid input[type="checkbox"]').forEach(cb => {
+            cb.checked = set.has(cb.value);
+          });
+        }
+        const quals = cfg.qualities || cfg.resolutions;
+        if (Array.isArray(quals) && quals.length > 0) {
+          const set = new Set(quals.map(q => String(q).toLowerCase()));
+          document.querySelectorAll('#resolutionsGrid input[type="checkbox"]').forEach(cb => {
+            cb.checked = set.has(cb.value);
+          });
+        }
+        const limitCfg = cfg.maxStreams ?? cfg.limit;
+        if (limitCfg !== undefined) {
+          setStreamLimit(limitCfg);
+        }
+        if (Array.isArray(cfg.catalogs) && cfg.catalogs.length > 0) {
+          const set = new Set(cfg.catalogs);
+          document.querySelectorAll('#vodCatalogsGrid input[type="checkbox"]').forEach(cb => {
+            cb.checked = set.has(cb.value);
+          });
+        }
+        if (typeof cfg.subtitles === 'boolean') {
+          const subCb = document.getElementById('subtitlesToggle');
+          if (subCb) subCb.checked = cfg.subtitles;
+        } else if (typeof cfg.subs === 'boolean') {
+          const subCb = document.getElementById('subtitlesToggle');
+          if (subCb) subCb.checked = cfg.subs;
+        }
+      } catch (_) {}
+    }
+
+    // Navlink auto-open helper
+    document.querySelectorAll('a[href="#ch02"]').forEach(a => {
+      a.addEventListener('click', () => {
+        openDropdown('sources');
+      });
+    });
+    document.querySelectorAll('a[href="#ch03"]').forEach(a => {
+      a.addEventListener('click', () => {
+        openDropdown('vodCatalogs');
+      });
+    });
+
+    async function initMigrationBanner() {
+      if (window.location.hostname.toLowerCase().includes('.onrender.com')) {
+        migrationNoticeActive = false;
+        updateMigrationBannerUi();
+        return;
+      }
+      const pageParams = new URLSearchParams(window.location.search);
+      const previewFlag = pageParams.get('previewMigration') ? '?previewMigration=1' : '';
+      try {
+        const res = await fetch(`${origin}/api/runtime-info${previewFlag}`);
+        if (res.ok) {
+          const info = await res.json();
+          migrationNoticeActive = Boolean(info && info.showMigrationBanner);
+          if (info && info.migrationTargetUrl) {
+            migrationTargetOrigin = String(info.migrationTargetUrl).replace(/\/+$/, '');
+          }
+          updateMigrationBannerUi();
+        }
+      } catch (_) {}
+    }
+
+    const narutoKunForm = document.getElementById('narutoKunForm');
+    const narutoKunStatus = document.getElementById('narutoKunStatus');
+
+    function showNarutoKunStatus(data) {
+      narutoKunStatus.classList.toggle('is-ok', Boolean(data.loggedIn));
+      if (data.error) narutoKunStatus.textContent = data.error;
+      else if (data.loggedIn) narutoKunStatus.textContent = 'Bejelentkezve' + (data.user ? ' – ' + data.user : '');
+      else if (data.source === 'env') narutoKunStatus.textContent = 'A konténer környezeti változóiban van beállított fiók.';
+      else if (data.configured) narutoKunStatus.textContent = 'A fiók mentve van. A következő kereséskor újra belépünk.';
+      else narutoKunStatus.textContent = 'Nincs beállított Naruto-Kun-fiók.';
+    }
+
+    async function narutoKunRequest(action, data) {
+      const query = !data && currentNarutoKunAccountId ? '?id=' + encodeURIComponent(currentNarutoKunAccountId) : '';
+      const options = data ? {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      } : { cache: 'no-store' };
+      const response = await fetch(origin + '/api/narutokun/' + action + query, {
+        ...options,
+        signal: AbortSignal.timeout(45000)
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'A Naruto-Kun beállítása nem sikerült.');
+      return result;
+    }
+
+    async function refreshNarutoKunStatus() {
+      try {
+        showNarutoKunStatus(await narutoKunRequest('status'));
+      } catch (error) {
+        showNarutoKunStatus({ error: error.message });
+      }
+    }
+
+    async function changeNarutoKunAccount(action) {
+      const login = document.getElementById('narutoKunLoginBtn');
+      const logout = document.getElementById('narutoKunLogoutBtn');
+      const pass = document.getElementById('narutoKunPass');
+      const scope = document.getElementById('narutoKunScope').value;
+      const id = scope === 'link' ? currentNarutoKunAccountId || undefined : undefined;
+      if (action === 'logout' && scope === 'link' && !id) {
+        showNarutoKunStatus({ error: 'Ehhez a linkhez nincs mentett fiók.' });
+        return;
+      }
+
+      login.disabled = logout.disabled = true;
+      showNarutoKunStatus({ error: action === 'login' ? 'Bejelentkezés folyamatban…' : 'Törlés folyamatban…' });
+      try {
+        const payload = { scope, id };
+        if (action === 'login') {
+          payload.user = document.getElementById('narutoKunUser').value;
+          payload.pass = pass.value;
+        }
+        const data = await narutoKunRequest(action, payload);
+        if (action === 'login' || scope === 'link') currentNarutoKunAccountId = data.id || '';
+        updateManifestUrl();
+        await refreshNarutoKunStatus();
+      } catch (error) {
+        showNarutoKunStatus({ error: error.message });
+      } finally {
+        pass.value = '';
+        login.disabled = logout.disabled = false;
+      }
+    }
+
+    narutoKunForm.addEventListener('submit', event => {
+      event.preventDefault();
+      changeNarutoKunAccount('login');
+    });
+    document.getElementById('narutoKunLogoutBtn').addEventListener('click', () => changeNarutoKunAccount('logout'));
+    hydrateConfigFromUrl();
+    updateManifestUrl();
+    loadNetMoziStatus();
+    refreshNarutoKunStatus();
+    initMigrationBanner();
+  </script>
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "755d43cd56e349e38529055befb9725a"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</body>
+</html>
